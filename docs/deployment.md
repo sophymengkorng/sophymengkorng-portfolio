@@ -1,52 +1,74 @@
 # Deployment (VPS)
 
-The site runs on our own VPS (it moved off Vercel on 2026-12-04):
+The portfolio runs on our own VPS (moved off Vercel in December 2026), at
+**https://cachewraith.com**. `www.cachewraith.com` redirects to it.
 
 ```
-browser ──https──▶ nginx :443 ──▶ next start on 127.0.0.1:3000 (systemd service)
+browser ──https──▶ nginx :443 ──▶ next start on 127.0.0.1:3100 (systemd service)
                     │
-                    └─ cachewraith.com (apex) → 301 → https://www.cachewraith.com
+                    └─ www.cachewraith.com → 301 → https://cachewraith.com
 ```
 
 - `next start` serves the statically generated pages, regenerates the projects
   section in the background (every 60 s at most), and runs the image optimizer.
 - nginx terminates HTTPS (Let's Encrypt via certbot) and proxies to it.
-- systemd keeps the process running and restarts it if it crashes or the VPS reboots.
+- systemd keeps it running and restarts it on crash or reboot.
+- **The VPS is shared** with other products (console, devshare, jenkins,
+  obsidian-couchdb, wraithgrid…). Nothing here may touch their folders, ports,
+  nginx sites or DNS records.
 
-Everything below is written to be **pasted straight into the server shell
-(Termius)**. It assumes Ubuntu 22.04/24.04 or Debian 12 and a normal user with
-`sudo` (not root).
+Every command is written to be **pasted into the server shell (Termius)** as
+the `ubuntu` user.
 
-## Values used
+## Values
 
-| Value | Used for |
+| Value | What |
 |---|---|
-| `/var/www/cachewraith-portfolio` | app folder |
-| `cachewraith-portfolio` | systemd service and nginx site name |
-| `127.0.0.1:3000` | where `next start` listens (never exposed directly) |
-| `www.cachewraith.com` | canonical host |
-| `cachewraith.com` | apex, redirects to `www` |
+| `139.99.106.7` | the VPS IP (the same one the other subdomains point at) |
+| `/var/www/cachewraith-portfolio-website` | app folder |
+| `cachewraith-portfolio-website` | systemd service name and nginx site name |
+| `127.0.0.1:3100` | where `next start` listens; only nginx can reach it |
+| `cachewraith.com` | canonical host (`NEXT_PUBLIC_SITE_URL`) |
+| `www.cachewraith.com` | redirects to the canonical host |
 
 ## First-time setup
 
-### 1. Install Node, Bun, nginx, certbot
+### 0. Look before touching anything
 
 ```bash
-sudo apt update && sudo apt install -y git nginx certbot python3-certbot-nginx unzip curl
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
-curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.3" && source ~/.bashrc
-node --version && bun --version
+command -v node && node --version; command -v bun && bun --version; command -v certbot; nginx -v
+sudo ss -ltnp | grep -E ':(80|443|3100)\b'
+ls /etc/nginx/sites-enabled/
+free -h
 ```
 
-Node must be ≥ 20.9; Bun should be 1.4.3 (matches `packageManager` in `package.json`).
+Check:
+- **port 80/443** belong to `nginx` (if it's `caddy`, `traefik` or `docker-proxy`, stop here: the nginx steps below don't apply);
+- **nothing** is listening on `3100` (if something is, pick another free port and use it everywhere below);
+- `node` is **≥ 20.9** (if it's older, don't upgrade it blindly: other apps on the box may use it);
+- free memory + swap is **≥ 1.5 GB** for the build.
 
-### 2. Give the server read access to the private repo
+### 1. Install what's missing
 
-The repo is private, so the VPS uses a **read-only deploy key**:
+Only run the lines for tools step 0 showed are missing.
+
+```bash
+# Node 22 (only if `command -v node` printed nothing)
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
+
+# Bun 1.4.3 (only if `command -v bun` printed nothing)
+curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.3" && source ~/.bashrc
+
+# certbot for nginx (only if `command -v certbot` printed nothing)
+sudo apt update && sudo apt install -y certbot python3-certbot-nginx
+```
+
+### 2. Read access to the private repo (deploy key)
 
 ```bash
 ssh-keygen -t ed25519 -C "vps deploy key: cachewraith-portfolio" -f ~/.ssh/cachewraith_portfolio_deploy -N ""
 cat >> ~/.ssh/config <<'EOF'
+
 Host github-cachewraith-portfolio
   HostName github.com
   User git
@@ -57,80 +79,89 @@ chmod 600 ~/.ssh/config
 cat ~/.ssh/cachewraith_portfolio_deploy.pub
 ```
 
-Copy the printed public key into GitHub → repo **Settings → Deploy keys → Add
-deploy key**. Leave "Allow write access" **off**. Then:
+On GitHub: repo **cachewraith-portfolio → Settings → Deploy keys → Add
+deploy key**, paste the printed line, leave **Allow write access off**. Then:
 
 ```bash
-ssh -T git@github-cachewraith-portfolio   # answer "yes"; expect "successfully authenticated"
-sudo mkdir -p /var/www/cachewraith-portfolio && sudo chown "$USER": /var/www/cachewraith-portfolio
-git clone git@github-cachewraith-portfolio:cachewraith/cachewraith-portfolio.git /var/www/cachewraith-portfolio
+ssh -T git@github-cachewraith-portfolio   # type "yes"; expect "successfully authenticated"
+sudo mkdir -p /var/www/cachewraith-portfolio-website && sudo chown ubuntu:ubuntu /var/www/cachewraith-portfolio-website
+git clone git@github-cachewraith-portfolio:cachewraith/cachewraith-portfolio.git /var/www/cachewraith-portfolio-website
 ```
+
+The `Host github-cachewraith-portfolio` alias only applies to this repo, so any
+GitHub keys the other apps already use are unaffected.
 
 ### 3. Environment and first build
 
 ```bash
-cat > /var/www/cachewraith-portfolio/.env.production.local <<'EOF'
-NEXT_PUBLIC_SITE_URL="https://www.cachewraith.com"
+cat > /var/www/cachewraith-portfolio-website/.env.production.local <<'EOF'
+NEXT_PUBLIC_SITE_URL="https://cachewraith.com"
 CONSOLE_API_URL="https://console.cachewraith.com/api/v1"
-# NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=""
-# NEXT_PUBLIC_BING_SITE_VERIFICATION=""
 EOF
-cd /var/www/cachewraith-portfolio && bun install --frozen-lockfile && bun run build
+cd /var/www/cachewraith-portfolio-website && bun install --frozen-lockfile && bun run build
 ```
 
-`NEXT_PUBLIC_*` values are baked in at build time: after changing one, rebuild.
+`NEXT_PUBLIC_*` values are baked in at build time: change one → rebuild.
 
-> **Low-RAM VPS (≤ 1 GB)?** `next build` may be killed for memory. Add swap once:
+> Build killed / exit code 137 = out of memory. Add 2 GB of swap once, then build again:
 > ```bash
 > sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 > ```
+> (Skip it if `free -h` already shows swap.)
 
 ### 4. Run it as a service
 
-This heredoc is **unquoted on purpose** so `$USER` and `$HOME` are filled in
-with your real user and path as the file is written:
-
 ```bash
-sudo tee /etc/systemd/system/cachewraith-portfolio.service >/dev/null <<EOF
+sudo tee /etc/systemd/system/cachewraith-portfolio-website.service >/dev/null <<'EOF'
 [Unit]
-Description=cachewraith portfolio (Next.js)
+Description=cachewraith.com portfolio (Next.js)
 After=network.target
 
 [Service]
 Type=simple
-User=$USER
-WorkingDirectory=/var/www/cachewraith-portfolio
+User=ubuntu
+WorkingDirectory=/var/www/cachewraith-portfolio-website
 Environment=NODE_ENV=production
-ExecStart=$HOME/.bun/bin/bun run start --hostname 127.0.0.1 --port 3000
+Environment=PATH=/home/ubuntu/.bun/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/.bun/bin/bun run start --hostname 127.0.0.1 --port 3100
 Restart=always
 RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
 EOF
-sudo systemctl daemon-reload && sudo systemctl enable --now cachewraith-portfolio
-systemctl status cachewraith-portfolio --no-pager
-curl -sI http://127.0.0.1:3000 | head -1     # expect HTTP/1.1 200 OK
+sudo systemctl daemon-reload && sudo systemctl enable --now cachewraith-portfolio-website
+sleep 3 && systemctl status cachewraith-portfolio-website --no-pager | head -5
+curl -sI http://127.0.0.1:3100 | head -1     # expect: HTTP/1.1 200 OK
 ```
 
-### 5. nginx + HTTPS
+### 5. nginx site (HTTP first)
+
+A new file just for this site; no other site's config is edited.
+
+First make sure no existing config already claims the domain (the server has
+a `00-catchall.conf` and other sites); this must print `domain is free`:
 
 ```bash
-sudo tee /etc/nginx/sites-available/cachewraith-portfolio >/dev/null <<'EOF'
+sudo grep -rnE 'server_name[^;]*[[:space:]](www\.)?cachewraith\.com[[:space:];]' /etc/nginx/sites-enabled/ || echo "domain is free"
+```
+
+```bash
+sudo tee /etc/nginx/sites-available/cachewraith-portfolio-website.conf >/dev/null <<'EOF'
 server {
     listen 80;
     listen [::]:80;
-    server_name cachewraith.com;
-    return 301 https://www.cachewraith.com$request_uri;
+    server_name www.cachewraith.com;
+    return 301 https://cachewraith.com$request_uri;
 }
 
 server {
     listen 80;
     listen [::]:80;
-    server_name www.cachewraith.com;
+    server_name cachewraith.com;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:3100;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -139,42 +170,101 @@ server {
     }
 }
 EOF
-sudo ln -sf /etc/nginx/sites-available/cachewraith-portfolio /etc/nginx/sites-enabled/cachewraith-portfolio
+sudo ln -sf /etc/nginx/sites-available/cachewraith-portfolio-website.conf /etc/nginx/sites-enabled/cachewraith-portfolio-website.conf
 sudo nginx -t && sudo systemctl reload nginx
+curl -sI -H 'Host: cachewraith.com' http://127.0.0.1 | head -1   # expect: 200, before any DNS change
 ```
 
-If `ufw` is active: `sudo ufw allow 'Nginx Full'`.
+**`sudo nginx -t` must say "syntax is ok" and "test is successful"** before the
+reload. If it fails, nothing is reloaded and the other sites keep running; fix
+or remove the new file (`sudo rm /etc/nginx/sites-enabled/cachewraith-portfolio-website.conf`).
+Use `reload`, never `restart`: reload swaps configs without dropping the
+other sites' connections.
 
-**DNS** (at your domain registrar): point `A` records for `cachewraith.com`
-and `www.cachewraith.com` at the VPS IP (and `AAAA` if it has IPv6), and
-**delete the old Vercel records**. Wait until `dig +short www.cachewraith.com`
-returns the VPS IP, then get certificates:
+### 6. DNS (Cloudflare)
+
+The site is already running on the VPS at this point; DNS is what sends visitors to it.
+
+**Change exactly one record**, the apex `cachewraith.com`:
+
+1. Delete the record **`cachewraith.com` · CNAME · `03c1dc050dd87358.vercel-dns-017.com`**.
+2. Right away, **Add record**: Type `A`, Name `@`, IPv4 `139.99.106.7`,
+   Proxy status **DNS only** (grey cloud, like the other records), TTL Auto.
+
+**Leave everything else alone**, in particular:
+
+| Record | Why it stays |
+|---|---|
+| `www` CNAME → `cachewraith.com` | follows the apex to the VPS automatically; nginx redirects it |
+| `app.wraithgrid`, `portal.wraithgrid`, `wraithgrid` CNAMEs → `*.vercel-dns…` | other products still on Vercel |
+| `_vercel` TXT (`vc-domain-verify=…`) | Vercel's domain-ownership proof. Harmless, and the subdomains still on Vercel may rely on it |
+| `google-site-verification` TXT | Search Console |
+| `_discord` TXT, `resend…`, `send.support…`, `rsend.support…`, `_dmarc…`, any `MX` | Discord and email |
+| every `A` record → `139.99.106.7` | the other apps on this VPS |
+
+Changing the apex record can't break a subdomain: each DNS name is looked up
+on its own, so `app.wraithgrid.cachewraith.com` never reads the
+`cachewraith.com` record. The only names that follow the apex are the ones whose
+**target** is `cachewraith.com` (in the list, only `www`). Before the change,
+search the DNS list for `cachewraith.com` in the **content** column to be sure.
+
+Wait for it to resolve (usually a few minutes):
+
+```bash
+dig +short cachewraith.com      # expect: 139.99.106.7
+dig +short www.cachewraith.com  # expect: cachewraith.com. then 139.99.106.7
+```
+
+### 7. HTTPS
 
 ```bash
 sudo certbot --nginx -d cachewraith.com -d www.cachewraith.com --redirect
+sudo nginx -t && sudo systemctl reload nginx
 sudo certbot renew --dry-run
 ```
 
-certbot adds the `:443` blocks and HTTP → HTTPS redirects, and renews
-automatically from then on.
+certbot adds the `:443` blocks to **this site's file only** and renews on its
+own from then on. Between step 6 and this step (a few minutes) `https://` shows
+a certificate error, so do steps 6 and 7 back to back.
 
-### 6. Check
+### 8. Check
 
 ```bash
-curl -sI https://www.cachewraith.com | head -1        # 200
-curl -sI https://cachewraith.com | grep -i location   # → https://www.cachewraith.com/
-curl -s https://www.cachewraith.com/robots.txt | head -3
+curl -sI https://cachewraith.com | head -1                         # 200
+curl -sI https://www.cachewraith.com | grep -i '^location'         # https://cachewraith.com/
+curl -sI http://cachewraith.com | grep -i '^location'              # https://cachewraith.com/
+curl -s https://cachewraith.com/robots.txt | tail -2               # Sitemap: https://cachewraith.com/sitemap.xml
 ```
 
-Then finish moving off Vercel: delete the `cachewraith-portfolio` project in
-the Vercel dashboard so it stops building on every push.
+Then open https://cachewraith.com in a browser, and check one of the other
+products (e.g. https://app.wraithgrid.cachewraith.com) still loads.
+
+### 9. Remove the portfolio from Vercel (last)
+
+Only after step 8 passes, otherwise the site has nowhere to be served from.
+
+1. Vercel → the **portfolio** project → **Settings → Domains** → remove
+   `cachewraith.com` and `www.cachewraith.com`.
+2. Optional: the same project → **Settings → General / Advanced → Delete
+   Project**, so it stops building on every push.
+
+**Don't** remove `cachewraith.com` from the account/team-level **Domains**
+page, and don't touch the wraithgrid projects: the `app.wraithgrid`,
+`portal.wraithgrid` and `wraithgrid` subdomains are attached there.
+
+### 10. Search Console
+
+The `google-site-verification` TXT records verify the whole domain, so
+`cachewraith.com` is already covered. In Search Console, submit
+`https://cachewraith.com/sitemap.xml`. The old `www` URLs now 301 to the apex,
+which carries their ranking over.
 
 ## Updating the site
 
 After a PR is merged to `master`:
 
 ```bash
-cd /var/www/cachewraith-portfolio && git pull --ff-only && bun install --frozen-lockfile && sudo systemctl stop cachewraith-portfolio && rm -rf .next && bun run build && sudo systemctl start cachewraith-portfolio && systemctl status cachewraith-portfolio --no-pager | head -3
+cd /var/www/cachewraith-portfolio-website && git pull --ff-only && bun install --frozen-lockfile && sudo systemctl stop cachewraith-portfolio-website && rm -rf .next && bun run build && sudo systemctl start cachewraith-portfolio-website && sleep 3 && curl -sI http://127.0.0.1:3100 | head -1
 ```
 
 > **Never build while the service is running.** Found the hard way on
@@ -197,29 +287,69 @@ within a minute on its own.
 Go back one commit, rebuild, start:
 
 ```bash
-cd /var/www/cachewraith-portfolio && git checkout HEAD~1 && bun install --frozen-lockfile && sudo systemctl stop cachewraith-portfolio && rm -rf .next && bun run build && sudo systemctl start cachewraith-portfolio
+cd /var/www/cachewraith-portfolio-website && git checkout HEAD~1 && bun install --frozen-lockfile && sudo systemctl stop cachewraith-portfolio-website && rm -rf .next && bun run build && sudo systemctl start cachewraith-portfolio-website
 ```
 
 When the fix is merged, return to the branch and update normally:
 
 ```bash
-cd /var/www/cachewraith-portfolio && git checkout master && git pull --ff-only && bun install --frozen-lockfile && sudo systemctl stop cachewraith-portfolio && rm -rf .next && bun run build && sudo systemctl start cachewraith-portfolio
+cd /var/www/cachewraith-portfolio-website && git checkout master && git pull --ff-only && bun install --frozen-lockfile && sudo systemctl stop cachewraith-portfolio-website && rm -rf .next && bun run build && sudo systemctl start cachewraith-portfolio-website
 ```
 
 ## Logs and troubleshooting
 
 ```bash
-journalctl -u cachewraith-portfolio -f          # app logs, live
-journalctl -u cachewraith-portfolio -n 100 --no-pager
+journalctl -u cachewraith-portfolio-website -f
+journalctl -u cachewraith-portfolio-website -n 100 --no-pager
 sudo tail -f /var/log/nginx/error.log
 ```
 
 | Symptom | Likely cause |
 |---|---|
-| `502 Bad Gateway` | the service isn't running: `systemctl status cachewraith-portfolio` |
-| Projects section empty after deploy | the console was unreachable during the build; it fills in within a minute of the first visit. If not: `[projects] could not load` in the app logs |
+| `502 Bad Gateway` | the service isn't running: `systemctl status cachewraith-portfolio-website` |
+| Site renders **unstyled** (plain text, no colours) after an update | the build ran while the service was running; run the update command again (it stops, cleans `.next/` and rebuilds) |
+| Projects section empty after deploy | the console was unreachable during the build; it fills in within a minute of the first visit. If not: `[projects] could not load` in the logs |
 | Build fails with `CONSOLE_API_URL must use https://` | fix `.env.production.local` |
-| Build killed / exits 137 | out of memory; add swap (step 3) |
+| Build killed / exit 137 | out of memory; add swap (step 3) |
 | Wrong canonical/OG URLs | `NEXT_PUBLIC_SITE_URL` wrong at build time; fix and rebuild |
-| Site renders **unstyled** (plain text, no colours) after an update | the build ran while the service was running; run the update command above again (it stops, cleans `.next/` and rebuilds) |
-| `bun: command not found` in the service | the `ExecStart` path; check `ls ~/.bun/bin/bun` and the unit file |
+| `bun: command not found` / `node: not found` in the logs | the paths in the unit file; check `ls /home/ubuntu/.bun/bin/bun` and `command -v node` |
+| certbot: "Timeout during connect" / "NXDOMAIN" | DNS hasn't switched yet (step 6) or port 80 is blocked |
+
+## Automatic deploys (Jenkins)
+
+Every push to `master` (a merged PR) deploys itself. Jenkins runs on the same
+VPS (https://jenkins.cachewraith.com) and owns nothing of the app: it SSHes to
+the host as `ubuntu` with a key that `~/.ssh/authorized_keys` pins to
+`/home/ubuntu/bin/portfolio-deploy`, so that key can run the deploy script and
+nothing else.
+
+| Piece | Where |
+|---|---|
+| Pipeline | `Jenkinsfile`: Prepare → Verify → Deploy → Health check, Telegram on start and finish |
+| Deploy script | `scripts/deploy/portfolio-deploy.sh`, installed on the host as `~/bin/portfolio-deploy` |
+| Telegram | `scripts/ci/telegram-notify.sh`, using Jenkins' `TG_BOT_TOKEN`, `TG_CHAT_ID`, `TG_TOPIC_PORTFOLIO` |
+
+- **Verify** lints, tests and builds the exact commit in a scratch checkout
+  (`/var/www/cachewraith-portfolio-website-ci`). If it fails, the live site is untouched.
+- **Deploy** stops the service, builds from a clean `.next/`, starts it and
+  checks the page and every stylesheet it links. If any of that fails, it
+  rolls back to the previous commit by itself (exit 10, "rolled back" in Telegram).
+- Only commits on `origin/master` are accepted, and one deploy runs at a time.
+
+Jenkins needs: the credential `portfolio-deploy-ssh` (SSH username `ubuntu` +
+private key), a read-only GitHub deploy key credential for checkout, the global
+env var `PORTFOLIO_DEPLOY_HOST` (`127.0.0.1` when Jenkins runs directly on the
+host, the Docker gateway such as `172.17.0.1` when it runs in a container), and
+the GitHub webhook `https://jenkins.cachewraith.com/github-webhook/` (push events).
+
+After changing `scripts/deploy/portfolio-deploy.sh`, reinstall it on the server:
+
+```bash
+install -m 755 /var/www/cachewraith-portfolio-website/scripts/deploy/portfolio-deploy.sh /home/ubuntu/bin/portfolio-deploy
+```
+
+Run a deploy by hand (same script Jenkins uses):
+
+```bash
+/home/ubuntu/bin/portfolio-deploy deploy "$(git -C /var/www/cachewraith-portfolio-website rev-parse origin/master)"
+```

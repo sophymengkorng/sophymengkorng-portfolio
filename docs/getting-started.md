@@ -38,7 +38,7 @@ Copy `.env.example` to `.env.local` for local work. On the VPS, see
 
 | Variable | Where it is read | Required | Notes |
 |---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | build time (inlined) | no — defaults to `https://www.cachewraith.com` | Canonical origin for metadata, sitemap, JSON-LD, OG image. Must be the address the site is really served from (the apex redirects to `www`). Never `localhost` in production. |
+| `NEXT_PUBLIC_SITE_URL` | build time (inlined) | no — defaults to `https://cachewraith.com` | Canonical origin for metadata, sitemap, JSON-LD, OG image. Must be the address the site is really served from (`www` redirects to the apex). Never `localhost` in production. |
 | `CONSOLE_API_URL` | server, build **and** runtime | no — defaults to `https://console.cachewraith.com/api/v1` | Where projects are fetched from. Must be `https://`; plain `http://` is only accepted for `localhost` / `127.0.0.1`. A bad value fails the build on purpose. Also decides which host `next/image` may load covers from. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | build time | no | Search Console ownership token. |
 | `NEXT_PUBLIC_BING_SITE_VERIFICATION` | build time | no | Bing Webmaster ownership token. |

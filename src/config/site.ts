@@ -8,6 +8,6 @@ export const siteConfig = {
    * production, never localhost, so a build without the env var can't publish
    * canonicals that point crawlers at a dev server.
    */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.cachewraith.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://cachewraith.com",
   shellPath: "~/somonor-hong",
 } as const;

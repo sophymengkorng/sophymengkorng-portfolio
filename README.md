@@ -6,7 +6,7 @@ pixel headings over clean body type, and sections dressed as game screens (an F3
 debug panel, an inventory, advancement toasts, a multiplayer server list). Press
 `/` anywhere for Minecraft chat: `tp projects`, `spawn`, `time set night`.
 
-**Live:** https://www.cachewraith.com
+**Live:** https://cachewraith.com
 
 ## Stack
 
