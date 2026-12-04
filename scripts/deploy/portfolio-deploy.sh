@@ -5,6 +5,7 @@
 # Jenkins over SSH: Jenkins's key in ~/.ssh/authorized_keys is pinned to this
 # script (`command="..."`), so that key can do nothing else on the server.
 #
+#   portfolio-deploy info                       print origin/master: sha, author, subject (one per line)
 #   portfolio-deploy verify <full-commit-sha>   lint + test + build it in a scratch checkout
 #   portfolio-deploy deploy <full-commit-sha>   put it live, rolling back if anything fails
 #
@@ -31,11 +32,17 @@ export NEXT_TELEMETRY_DISABLED=1
 log() { printf '\n==> %s\n' "$*"; }
 die() { printf '\n!! %s\n' "$1" >&2; exit "${2:-1}"; }
 
+USAGE="usage: portfolio-deploy info | verify <full 40-character commit sha> | deploy <full 40-character commit sha>"
+
 # Under a forced command the requested command arrives in SSH_ORIGINAL_COMMAND;
-# by hand it comes as arguments. Either way: exactly an action and a full SHA.
+# by hand it comes as arguments. Either way: `info` alone, or an action and a full SHA.
 read -r ACTION SHA EXTRA <<<"${SSH_ORIGINAL_COMMAND:-$*}" || true
 [[ -z "${EXTRA:-}" ]] || die "unexpected arguments" 2
-[[ "${SHA:-}" =~ ^[0-9a-f]{40}$ ]] || die "usage: portfolio-deploy verify|deploy <full 40-character commit sha>" 2
+case "${ACTION:-}" in
+  info) [[ -z "${SHA:-}" ]] || die "$USAGE" 2 ;;
+  verify|deploy) [[ "${SHA:-}" =~ ^[0-9a-f]{40}$ ]] || die "$USAGE" 2 ;;
+  *) die "$USAGE" 2 ;;
+esac
 
 # One run at a time, whether it came from Jenkins or from a shell.
 exec 9>/tmp/cachewraith-portfolio-deploy.lock
@@ -45,6 +52,13 @@ flock -w 900 9 || die "another deploy is still running"
 fetch_and_check() {
   git fetch -q origin master
   git merge-base --is-ancestor "$SHA" origin/master || die "commit $SHA is not on origin/master" 3
+}
+
+# What Jenkins is about to ship: the tip of master, nothing else printed.
+info() {
+  cd "$APP_DIR"
+  git fetch -q origin master
+  git log -1 --format='%H%n%an%n%s' origin/master
 }
 
 verify() {
@@ -124,8 +138,8 @@ deploy() {
   die "Rollback failed too; the site is probably down. Check: journalctl -u $SERVICE -n 100"
 }
 
-case "${ACTION:-}" in
+case "$ACTION" in
+  info) info ;;
   verify) verify ;;
   deploy) deploy ;;
-  *) die "usage: portfolio-deploy verify|deploy <full 40-character commit sha>" 2 ;;
 esac
