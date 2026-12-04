@@ -337,10 +337,8 @@ nothing else.
 - Only commits on `origin/master` are accepted, and one deploy runs at a time.
 
 Jenkins needs: the credential `portfolio-deploy-ssh` (SSH username `ubuntu` +
-private key), a read-only GitHub deploy key credential for checkout, the global
-env var `PORTFOLIO_DEPLOY_HOST` (`127.0.0.1` when Jenkins runs directly on the
-host, the Docker gateway such as `172.17.0.1` when it runs in a container), and
-the GitHub webhook `https://jenkins.cachewraith.com/github-webhook/` (push events).
+private key), a read-only GitHub deploy key credential for checkout, and the
+GitHub webhook `https://jenkins.cachewraith.com/github-webhook/` (push events).
 
 After changing `scripts/deploy/portfolio-deploy.sh`, reinstall it on the server:
 

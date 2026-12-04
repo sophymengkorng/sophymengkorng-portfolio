@@ -6,10 +6,11 @@
 //
 // Setup and troubleshooting: docs/deployment.md#automatic-deploys-jenkins
 //
-// Needs, in Manage Jenkins → System → Global properties → Environment variables:
-//   PORTFOLIO_DEPLOY_HOST   where the host's sshd is reachable from Jenkins
-//   TG_BOT_TOKEN, TG_CHAT_ID, TG_TOPIC_PORTFOLIO
-// and the credential `portfolio-deploy-ssh` (SSH username `ubuntu` + private key).
+// Needs TG_BOT_TOKEN, TG_CHAT_ID, TG_TOPIC_PORTFOLIO in Jenkins' global
+// environment and the credential `portfolio-deploy-ssh` (SSH username `ubuntu`
+// + private key). Jenkins runs in Docker, so the host is reached at the
+// container's default gateway, found automatically; set PORTFOLIO_DEPLOY_HOST
+// only to override that.
 
 pipeline {
   agent any
@@ -39,11 +40,6 @@ pipeline {
           env.COMMIT_AUTHOR = sh(script: 'git log -1 --format=%an', returnStdout: true).trim()
         }
         sh 'bash scripts/ci/telegram-notify.sh started'
-        script {
-          if (!env.PORTFOLIO_DEPLOY_HOST?.trim()) {
-            error('PORTFOLIO_DEPLOY_HOST is not set (Manage Jenkins → System → Global properties)')
-          }
-        }
       }
     }
 
@@ -112,13 +108,21 @@ int onHost(String action) {
                                      keyFileVariable: 'DEPLOY_KEY',
                                      usernameVariable: 'DEPLOY_USER')]) {
     withEnv(["DEPLOY_ACTION=${action}"]) {
-      code = sh(returnStatus: true, script: '''
+      code = sh(returnStatus: true, script: '''#!/bin/bash
+        # The host, seen from the Jenkins container: its default gateway,
+        # read from /proc (the image has no `ip`), unless overridden.
+        host="${PORTFOLIO_DEPLOY_HOST:-}"
+        if [ -z "$host" ]; then
+          gw=$(awk '$2 == "00000000" { print $3; exit }' /proc/net/route)
+          host=$(printf '%d.%d.%d.%d' "0x${gw:6:2}" "0x${gw:4:2}" "0x${gw:2:2}" "0x${gw:0:2}")
+        fi
+        echo "Deploy host: $host"
         mkdir -p "$HOME/.ssh"
         ssh -i "$DEPLOY_KEY" \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=accept-new \
             -o ServerAliveInterval=30 \
-            "$DEPLOY_USER@$PORTFOLIO_DEPLOY_HOST" "$DEPLOY_ACTION $COMMIT_SHA"
+            "$DEPLOY_USER@$host" "$DEPLOY_ACTION $COMMIT_SHA"
       ''')
     }
   }
