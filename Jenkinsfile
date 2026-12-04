@@ -130,6 +130,7 @@ String hostInfo() {
   withCredentials([sshUserPrivateKey(credentialsId: 'portfolio-deploy-ssh',
                                      keyFileVariable: 'DEPLOY_KEY',
                                      usernameVariable: 'DEPLOY_USER')]) {
+    // An empty value in withEnv unsets the variable, hence ${DEPLOY_SHA:-} below.
     withEnv(['DEPLOY_ACTION=info', 'DEPLOY_SHA=']) {
       out = sh(returnStdout: true, script: sshScript())
     }
@@ -162,7 +163,7 @@ String sshScript() {
     fi
     echo "deploy host: $host" >&2
     mkdir -p "$HOME/.ssh"
-    ssh -i "$DEPLOY_KEY" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "$DEPLOY_USER@$host" "$DEPLOY_ACTION $DEPLOY_SHA"
+    ssh -i "$DEPLOY_KEY" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "$DEPLOY_USER@$host" "$DEPLOY_ACTION ${DEPLOY_SHA:-}"
   '''
 }
 
