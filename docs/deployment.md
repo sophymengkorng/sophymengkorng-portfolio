@@ -317,37 +317,45 @@ sudo tail -f /var/log/nginx/error.log
 
 ## Automatic deploys (Jenkins)
 
-Every push to `master` (a merged PR) deploys itself. Jenkins runs on the same
-VPS (https://jenkins.cachewraith.com) and owns nothing of the app: it SSHes to
-the host as `ubuntu` with a key that `~/.ssh/authorized_keys` pins to
-`/home/ubuntu/bin/portfolio-deploy`, so that key can run the deploy script and
-nothing else.
+Every push to `master` (a merged PR) deploys itself. Jenkins runs in Docker on
+the same VPS (https://jenkins.cachewraith.com) and never checks the repo out:
+the pipeline is pasted into the job as an inline **Pipeline script** (the
+`Jenkinsfile` in the repo is that script, kept here so it's versioned), and all
+work happens on the host over SSH, as `ubuntu`, with a key that
+`~/.ssh/authorized_keys` pins to `/home/ubuntu/bin/portfolio-deploy`. That key
+can run `info`, `verify <sha>` or `deploy <sha>` and nothing else.
 
-| Piece | Where |
+| Stage | What happens |
 |---|---|
-| Pipeline | `Jenkinsfile`: Prepare → Verify → Deploy → Health check, Telegram on start and finish |
-| Deploy script | `scripts/deploy/portfolio-deploy.sh`, installed on the host as `~/bin/portfolio-deploy` |
-| Telegram | `scripts/ci/telegram-notify.sh`, using Jenkins' `TG_BOT_TOKEN`, `TG_CHAT_ID`, `TG_TOPIC_PORTFOLIO` |
+| Prepare | `info`: the host fetches `origin/master` and reports its sha, author, subject; Telegram 🚀 |
+| Verify | lint, unit tests and a production build of that sha in `/var/www/cachewraith-portfolio-website-ci`; if it fails, the live site is untouched |
+| Deploy | stop, clean build, start, check the page and every stylesheet it links; on failure it rolls back to the previous commit by itself (exit 10) |
+| Health check | `https://cachewraith.com` must answer 200 from outside |
+| post | Telegram ✅ / ❌ (which stage, and whether the site was untouched, rolled back, or may be down) / ⏹ |
 
-- **Verify** lints, tests and builds the exact commit in a scratch checkout
-  (`/var/www/cachewraith-portfolio-website-ci`). If it fails, the live site is untouched.
-- **Deploy** stops the service, builds from a clean `.next/`, starts it and
-  checks the page and every stylesheet it links. If any of that fails, it
-  rolls back to the previous commit by itself (exit 10, "rolled back" in Telegram).
-- Only commits on `origin/master` are accepted, and one deploy runs at a time.
+**Jenkins setup**
+- Plugin **Generic Webhook Trigger**. GitHub's webhook posts to
+  `https://jenkins.cachewraith.com/generic-webhook-trigger/invoke?token=portfolio-222e8e91634ec7615f5853b2b4a27cf3`
+  (push events, JSON); the pipeline only builds when `ref` is `refs/heads/master`.
+- Credential **`portfolio-deploy-ssh`**: SSH username `ubuntu` + the private key whose public half is pinned on the host.
+- Global env vars `TG_BOT_TOKEN`, `TG_CHAT_ID`, `TG_TOPIC_PORTFOLIO`.
+- The host is found as the Jenkins container's default gateway on each run;
+  a global env var `PORTFOLIO_DEPLOY_HOST` overrides it.
+- Run the job once by hand after pasting the script: Jenkins only registers
+  the webhook trigger after a first run.
 
-Jenkins needs: the credential `portfolio-deploy-ssh` (SSH username `ubuntu` +
-private key), a read-only GitHub deploy key credential for checkout, and the
-GitHub webhook `https://jenkins.cachewraith.com/github-webhook/` (push events).
+**Changing the pipeline:** edit `Jenkinsfile`, merge it, then paste it into the
+job again (Configure → Pipeline script). Keep the shell blocks free of
+backslashes: Groovy strips them.
 
-After changing `scripts/deploy/portfolio-deploy.sh`, reinstall it on the server:
+**Changing the deploy script:** after merging, reinstall it on the server:
 
 ```bash
-install -m 755 /var/www/cachewraith-portfolio-website/scripts/deploy/portfolio-deploy.sh /home/ubuntu/bin/portfolio-deploy
+cd /var/www/cachewraith-portfolio-website && git pull --ff-only && install -m 755 scripts/deploy/portfolio-deploy.sh /home/ubuntu/bin/portfolio-deploy
 ```
 
-Run a deploy by hand (same script Jenkins uses):
+**Deploy by hand** (the same script Jenkins uses):
 
 ```bash
-/home/ubuntu/bin/portfolio-deploy deploy "$(git -C /var/www/cachewraith-portfolio-website rev-parse origin/master)"
+/home/ubuntu/bin/portfolio-deploy deploy "$(/home/ubuntu/bin/portfolio-deploy info | head -1)"
 ```

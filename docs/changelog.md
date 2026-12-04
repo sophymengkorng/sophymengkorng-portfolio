@@ -13,7 +13,9 @@ every change that lands on `master`.
 - **Why:** first deploy to our own server, on the bare domain.
 - **Automatic deploys with Jenkins**: every push to `master` is linted, tested
   and built in a scratch checkout, then deployed with an automatic rollback,
-  with Telegram messages at each end (`Jenkinsfile`, `scripts/`). See
+  with Telegram messages at each end. The pipeline is an inline Jenkins script
+  (`Jenkinsfile`) triggered by a Generic Webhook Trigger, so Jenkins needs no
+  repo access; the host reports what's on master (`portfolio-deploy info`). See
   [Deployment](./deployment.md#automatic-deploys-jenkins).
 
 ## 2026-12-04: lighter motion, 2D hero, bun, favicon, docs (PR #7)
