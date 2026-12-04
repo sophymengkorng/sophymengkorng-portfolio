@@ -31,18 +31,18 @@ why the About panel shows `based: Cambodia` and `status: Open to freelance`.
 ## The site URL
 
 Every absolute URL above uses `siteConfig.url` = `NEXT_PUBLIC_SITE_URL`,
-falling back to `https://www.cachewraith.com`. It falls back to production,
+falling back to `https://cachewraith.com`. It falls back to production,
 **never localhost**, so a build missing the variable can't publish canonicals
 pointing at a dev server. It must be the address the site is actually served
-from: the apex `cachewraith.com` should redirect to `www` (see
-[Deployment](./deployment.md#5-nginx--https)).
+from: `www.cachewraith.com` redirects to the apex `cachewraith.com` (see
+[Deployment](./deployment.md#5-nginx-site-http-first)).
 
 ## After a deploy
 
-1. Open `https://www.cachewraith.com/robots.txt`, `/sitemap.xml`, `/llms.txt`
+1. Open `https://cachewraith.com/robots.txt`, `/sitemap.xml`, `/llms.txt`
    and `/opengraph-image` and check they load.
 2. Paste the home page into Google's Rich Results Test to validate the JSON-LD.
-3. In Search Console, submit `https://www.cachewraith.com/sitemap.xml`.
+3. In Search Console, submit `https://cachewraith.com/sitemap.xml`.
 
 ## Changing SEO wording
 

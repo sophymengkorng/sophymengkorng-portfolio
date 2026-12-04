@@ -3,7 +3,20 @@
 Newest first. Each entry says **what** changed and **why**. Add an entry with
 every change that lands on `master`.
 
-## Unreleased: branch `perf/lighter-motion-20261204` (2026-12-04)
+## Unreleased: branch `chore/apex-domain-vps-20261204` (2026-12-04)
+- **Canonical address is now `https://cachewraith.com`** (was `www`); `www`
+  301-redirects to it. Changed the fallback in `config/site.ts` and `.env.example`.
+- Deployment guide rewritten for the real VPS: shared with other apps, folder
+  `/var/www/cachewraith-portfolio-website`, port 3100, Cloudflare DNS (only the
+  apex record changes), and removing the portfolio from Vercel without touching
+  the wraithgrid subdomains still hosted there.
+- **Why:** first deploy to our own server, on the bare domain.
+- **Automatic deploys with Jenkins**: every push to `master` is linted, tested
+  and built in a scratch checkout, then deployed with an automatic rollback,
+  with Telegram messages at each end (`Jenkinsfile`, `scripts/`). See
+  [Deployment](./deployment.md#automatic-deploys-jenkins).
+
+## 2026-12-04: lighter motion, 2D hero, bun, favicon, docs (PR #7)
 
 ### Removed: Vercel
 - Removed the `.vercel` entry from `.gitignore`, the local `.vercel/` project
