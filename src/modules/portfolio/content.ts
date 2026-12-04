@@ -51,6 +51,8 @@ export const CONTACT_COPY = {
 
 export const ABOUT_META: readonly MetaRow[] = [
   { label: "focus", value: "Backend" },
+  { label: "based", value: "Cambodia" },
+  { label: "status", value: "Open to freelance" },
   { label: "editor", value: "VS Code" },
   { label: "os", value: "Arch Linux", accent: true },
 ];

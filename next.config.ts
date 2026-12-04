@@ -18,9 +18,9 @@ const consoleUrl = consoleApiUrl();
  * A02 (Security Misconfiguration): the site ships no headers by default, so the
  * baseline set is declared here.
  *
- * CSP note — this is a fully static site with no user-generated markup; the one
- * `dangerouslySetInnerHTML` is the theme boot script, a compile-time constant
- * with nothing interpolated from a request. The CSP is defence in depth rather
+ * CSP note — this is a fully static site with no user-generated markup; the
+ * `dangerouslySetInnerHTML`s are the theme boot script and the JSON-LD, both
+ * built at compile time with nothing interpolated from a request. The CSP is defence in depth rather
  * than the primary XSS control. `script-src` keeps `'unsafe-inline'` because Next inlines
  * its own bootstrap/flight payload; removing it requires a per-request nonce from
  * middleware, which would opt every page out of static generation. If that trade

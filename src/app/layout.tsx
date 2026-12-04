@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { IDENTITY } from "@/modules/portfolio/content";
+import { buildJsonLd, HOME_TITLE, KEYWORDS, SEO_DESCRIPTION, serializeJsonLd } from "@/modules/seo/seo";
 import { THEME_BOOT_SCRIPT } from "@/modules/theme/theme";
 import "@/styles/globals.css";
 
@@ -25,20 +27,42 @@ const pixelify = Pixelify_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: siteConfig.title,
-  description: siteConfig.description,
+  title: { default: HOME_TITLE, template: `%s | ${IDENTITY.name}` },
+  description: SEO_DESCRIPTION,
+  applicationName: siteConfig.name,
+  keywords: [...KEYWORDS],
+  authors: [{ name: IDENTITY.name, url: siteConfig.url }],
+  creator: IDENTITY.name,
+  publisher: IDENTITY.name,
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
   openGraph: {
-    title: siteConfig.title,
-    description: siteConfig.description,
-    url: siteConfig.url,
+    title: HOME_TITLE,
+    description: SEO_DESCRIPTION,
+    url: "/",
     siteName: siteConfig.name,
-    type: "website",
+    locale: "en_US",
+    type: "profile",
+    firstName: "Somonor",
+    lastName: "Hong",
+    username: "cachewraith",
   },
   twitter: {
-    card: "summary",
-    title: siteConfig.title,
-    description: siteConfig.description,
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: SEO_DESCRIPTION,
     creator: "@cachewraith",
+  },
+  // Search Console / Bing Webmaster ownership tokens, set per deployment.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
   },
 };
 
@@ -66,6 +90,11 @@ export default function RootLayout({
       <head>
         {/* Runs before the body paints: sets day or night with no flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Who this site is about, for search engines and AI answer engines. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildJsonLd()) }}
+        />
       </head>
       {/*
         Browser extensions (password managers, Grammarly, dark-mode tools) stamp
