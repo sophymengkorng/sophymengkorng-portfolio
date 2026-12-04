@@ -118,9 +118,8 @@
   gap: clamp(18px, 2vw, 28px);
 }
 
-/* Three layers, one owner each: the <li> belongs to Flip (filtering), the
-   shell to the scroll-in reveal, the card to CSS hover. None fight over
-   `transform`. */
+/* Two layers, one owner each: the shell belongs to the scroll-in reveal, the
+   card to CSS hover, so they never fight over `transform`. */
 .item,
 .shell {
   display: flex;
@@ -143,8 +142,8 @@
   background: var(--panel);
   box-shadow: 5px 5px 0 var(--shadow);
   transition:
-    transform 0.25s var(--ease-out),
-    box-shadow 0.25s var(--ease-out);
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
 }
 
 .card[data-linked]:hover,
@@ -227,59 +226,17 @@
 }
 
 /* Screenshots start with the page's own nav, so the crop keeps the top. On
-   hover the page "scrolls" a little, like peeking down the site: a slight
-   zoom anchored at the top, then a slide up. Transform only, so the GPU
-   moves the already-painted image instead of repainting it every frame. */
+   hover the image zooms in slightly, anchored at the top. Transform only, so
+   the GPU moves the already-painted image instead of repainting it. */
 .shot img {
   object-fit: cover;
   object-position: top center;
   transform-origin: top center;
-  transition: transform 1.2s var(--ease-out);
+  transition: transform 0.4s var(--ease-out);
 }
 
 .card[data-linked]:hover .shot img {
-  transform: scale(1.08) translateY(-4%);
-}
-
-/* The block wall over a screenshot and the selection wave above it, both
-   added by `[data-blocks]` in MotionDirector. Transform and opacity only. */
-.shot > [data-block-wall],
-.shot > [data-block-wave] {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  pointer-events: none;
-}
-
-.shot [data-block] {
-  background: var(--stone-btn);
-  box-shadow:
-    inset 3px 3px 0 rgba(255, 255, 255, 0.22),
-    inset -3px -3px 0 rgba(0, 0, 0, 0.35);
-  backface-visibility: hidden;
-}
-
-/* Three shades, so the wall reads as stone rather than a flat grid. */
-.shot [data-block="1"] {
-  background: color-mix(in srgb, var(--stone-btn) 82%, #000000);
-}
-
-.shot [data-block="2"] {
-  background: color-mix(in srgb, var(--stone-btn) 86%, #ffffff);
-}
-
-.shot > [data-block-wave] > span {
-  background: color-mix(in srgb, var(--accent) 38%, transparent);
-  box-shadow:
-    inset 0 0 0 2px var(--accent),
-    inset 3px 3px 0 2px rgba(255, 255, 255, 0.3);
-}
-
-.card[data-featured] .shot > [data-block-wave] > span {
-  background: color-mix(in srgb, var(--gold) 38%, transparent);
-  box-shadow:
-    inset 0 0 0 2px var(--gold),
-    inset 3px 3px 0 2px rgba(255, 255, 255, 0.3);
+  transform: scale(1.03);
 }
 
 /* No cover yet: a stone-block tile with the number on it. */
@@ -316,9 +273,7 @@
     inset 3px 3px 0 rgba(255, 255, 255, 0.3),
     inset -3px -3px 0 rgba(0, 0, 0, 0.35),
     3px 3px 0 var(--shadow);
-  transition:
-    background-color 0.2s,
-    transform 0.3s var(--ease-snap);
+  transition: background-color 0.2s;
 }
 
 .card[data-featured] .frame {
@@ -329,7 +284,6 @@
 .card[data-linked]:hover .frame {
   background: var(--accent);
   color: var(--accent-contrast);
-  transform: rotate(-8deg);
 }
 
 /* ── The toast ──────────────────────────────────────────────────────── */
@@ -417,8 +371,7 @@
   text-decoration: none;
   transition:
     background-color 0.2s,
-    color 0.2s,
-    transform 0.3s var(--ease-snap);
+    color 0.2s;
 }
 
 /* Not a link itself — it labels the card's stretched link. */
@@ -428,10 +381,6 @@
   box-shadow:
     inset 2px 2px 0 rgba(255, 255, 255, 0.35),
     inset -2px -2px 0 rgba(0, 0, 0, 0.3);
-}
-
-.card[data-linked]:hover .visit {
-  transform: translate(2px, -2px);
 }
 
 /* Layered above the stretched link so it stays its own click target. */

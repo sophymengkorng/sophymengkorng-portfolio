@@ -6,27 +6,12 @@
   box-sizing: border-box;
 }
 
-/* Native smooth scrolling is the fallback. Once Lenis mounts it adds `.lenis`
-   to <html> and owns the easing, so the two must not stack. */
+/* Native smooth scrolling for in-page jumps; the wheel and touch scroll at
+   the browser's own speed, never hijacked. */
 html {
   scroll-behavior: smooth;
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
-}
-
-/* The handful of rules Lenis ships in `lenis/dist/lenis.css`. */
-html.lenis,
-html.lenis body {
-  height: auto;
-  scroll-behavior: auto;
-}
-
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
 }
 
 body {
@@ -88,8 +73,8 @@ input {
   mix-blend-mode: normal;
 }
 
-/* Every CSS animation and transition stops. The GSAP scroll and text effects,
-   Lenis and the WebGL loop check the same query and never start. */
+/* Every CSS animation and transition stops (the island's float, the clouds,
+   the hero intro). The GSAP reveals check the same query and never start. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

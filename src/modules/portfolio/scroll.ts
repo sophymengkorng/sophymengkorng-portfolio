@@ -1,4 +1,3 @@
-import type Lenis from "lenis";
 import { SECTION_IDS } from "./constants";
 import { sectionHref } from "./navigation";
 import type { SectionId } from "./types";
@@ -13,11 +12,7 @@ import type { SectionId } from "./types";
  * steer `pushState` at a path this app did not author (A01).
  */
 
-/**
- * Adapter over whatever is moving the page. With smooth scrolling on, a native
- * `scrollIntoView` would fight Lenis for the scroll position, so every jump goes
- * through this one seam and `SmoothScroll` swaps in the Lenis-backed adapter.
- */
+/** How the page is moved: the browser's own scrolling, smooth unless reduced motion is on. */
 export interface Scroller {
   toElement(element: HTMLElement, immediate?: boolean): void;
   toTop(immediate?: boolean): void;
@@ -37,24 +32,6 @@ export const nativeScroller: Scroller = {
     window.scrollTo({ top: 0, behavior: nativeBehavior(immediate) });
   },
 };
-
-const LENIS_JUMP = {
-  duration: 1.6,
-  // easeOutExpo: fast off the mark, long settle — matches the GSAP reveals.
-  easing: (t: number) => (t === 1 ? 1 : 1 - 2 ** (-10 * t)),
-  force: true,
-} as const;
-
-export function lenisScroller(lenis: Lenis): Scroller {
-  return {
-    toElement(element, immediate = false) {
-      lenis.scrollTo(element, { ...LENIS_JUMP, immediate });
-    },
-    toTop(immediate = false) {
-      lenis.scrollTo(0, { ...LENIS_JUMP, immediate });
-    },
-  };
-}
 
 export function revealSection(scroller: Scroller, section: SectionId, immediate = false): void {
   const element = document.getElementById(SECTION_IDS[section]);

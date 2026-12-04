@@ -37,7 +37,7 @@
   transform: translate(2px, -2px);
 }
 
-/* `translate`, not `transform`: GSAP's magnetic pull owns `transform`. */
+/* Pressed: the button sinks into its shadow. */
 .button:active {
   translate: 4px 4px;
   box-shadow:

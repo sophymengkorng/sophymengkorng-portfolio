@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { HeadingLines } from "@/components/ui/HeadingLines";
 import { ArrowDownIcon, ArrowUpRightIcon } from "@/components/ui/Icons";
-import { SplitChars } from "@/components/ui/SplitText";
 import { TypedLines } from "@/components/ui/TypedLines";
 import { IDENTITY, SKILL_GROUPS, SPLASHES } from "@/modules/portfolio/content";
 import { sectionHref } from "@/modules/portfolio/navigation";
-import { HeroScene } from "./HeroScene";
+import { HeroIsland, HeroSky } from "./HeroWorld";
 import { Splash } from "./Splash";
 import styles from "./Hero.module.css";
 
@@ -13,24 +13,23 @@ const ROLE_LINES = [IDENTITY.role] as const;
 const HEADLINE_STACK = SKILL_GROUPS[0]?.items.slice(0, 3) ?? [];
 
 /**
- * Copy on the left, the voxel island on the right (below it on narrow
- * screens). The intro plays in CSS keyframes rather than GSAP: it runs on
- * first paint, with no hidden-until-hydrated state, and still works with JS
- * off. `data-hero-content` is the hook `MotionDirector` uses to drift the copy
- * upward as the hero scrolls away.
+ * Copy on the left, the 2D pixel island on the right (below it on narrow
+ * screens), over a flat sky with a square sun or moon. The intro is one short CSS fade-up per block rather than GSAP: it
+ * runs on first paint, with no hidden-until-hydrated state, and still works
+ * with JS off.
  */
 export function Hero() {
   return (
     <section className={styles.hero}>
-      <HeroScene />
+      <HeroSky />
       <Container>
-        <div className={styles.content} data-hero-content>
+        <div className={styles.content}>
           <p className={styles.joined}>
-            <span data-scramble>{IDENTITY.joined}</span>
+            {IDENTITY.joined}
           </p>
           <div className={styles.title}>
             <h1 className={styles.name}>
-              <SplitChars lines={IDENTITY.nameLines} />
+              <HeadingLines lines={IDENTITY.nameLines} />
             </h1>
             <Splash lines={SPLASHES} />
           </div>
@@ -56,6 +55,7 @@ export function Hero() {
           </div>
         </div>
       </Container>
+      <HeroIsland />
       <p className={styles.cue} aria-hidden="true">
         scroll <ArrowDownIcon />
       </p>

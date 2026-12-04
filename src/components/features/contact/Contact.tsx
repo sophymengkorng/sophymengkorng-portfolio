@@ -44,7 +44,7 @@ export function Contact() {
           <div className={styles.direct}>
             <p className={styles.caption}>{CONTACT_COPY.directConnect}</p>
             <a className={styles.email} href={EMAIL.href}>
-              <span data-lines>{breakableHandle(EMAIL.handle)}</span>
+              <span>{breakableHandle(EMAIL.handle)}</span>
             </a>
           </div>
           <div className={styles.list}>

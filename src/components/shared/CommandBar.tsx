@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { resolveCommand } from "@/modules/portfolio/navigation";
-import { navigateToSection, navigateToTop } from "@/modules/portfolio/scroll";
+import { navigateToSection, navigateToTop, nativeScroller } from "@/modules/portfolio/scroll";
 import { switchTheme } from "@/modules/theme/dom";
-import { useScroller } from "./SmoothScroll";
 import styles from "./CommandBar.module.css";
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -22,7 +21,6 @@ function isTypingTarget(target: EventTarget | null): boolean {
  * the page, exactly as it opens chat in the game.
  */
 export function CommandBar() {
-  const scroller = useScroller();
   const field = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
   const [message, setMessage] = useState("");
@@ -49,14 +47,14 @@ export function CommandBar() {
         return;
 
       case "top":
-        navigateToTop(scroller);
+        navigateToTop(nativeScroller);
         setInput("");
         setMessage(command.message);
         setFailed(false);
         return;
 
       case "section":
-        navigateToSection(scroller, command.section);
+        navigateToSection(nativeScroller, command.section);
         setInput("");
         setMessage(command.message);
         setFailed(false);

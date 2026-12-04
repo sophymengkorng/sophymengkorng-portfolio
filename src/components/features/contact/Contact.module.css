@@ -50,7 +50,7 @@
   transform: scaleX(1);
 }
 
-/* SplitText measures lines on a block box. */
+/* Its own line under the caption. */
 .email > span {
   display: block;
 }
