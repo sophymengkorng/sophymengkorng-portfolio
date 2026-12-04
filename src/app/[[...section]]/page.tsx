@@ -10,7 +10,6 @@ import { Footer } from "@/components/shared/Footer";
 import { MotionDirector } from "@/components/shared/MotionDirector";
 import { Navbar } from "@/components/shared/Navbar";
 import { SectionRouter } from "@/components/shared/SectionRouter";
-import { SmoothScroll } from "@/components/shared/SmoothScroll";
 import { SECTION_ORDER } from "@/modules/portfolio/constants";
 import { sectionFromPath } from "@/modules/portfolio/navigation";
 import { SECTION_TITLES } from "@/modules/seo/seo";
@@ -43,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/[[...section]]">)
 
 export default function HomePage() {
   return (
-    <SmoothScroll>
+    <>
       <Backdrop />
       <Navbar />
       <main className="page">
@@ -57,6 +56,6 @@ export default function HomePage() {
       <CommandBar />
       <SectionRouter />
       <MotionDirector />
-    </SmoothScroll>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * Day and night. The `data-theme` attribute on <html> is the single source of
  * truth: the boot script sets it before first paint, the toggle writes it, and
- * anything that cares (the CSS tokens, the voxel scene) reads or observes it.
+ * anything that cares (the CSS tokens, the hero's sky and island) reads it.
  * That keeps the theme out of React state entirely, so nothing re-renders and
  * nothing can disagree with what is on screen.
  *

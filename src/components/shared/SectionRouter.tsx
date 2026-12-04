@@ -4,10 +4,10 @@ import { useEffect } from "react";
 import { sectionFromPath } from "@/modules/portfolio/navigation";
 import {
   navigateToSection,
+  nativeScroller,
   navigateToTop,
   revealSection,
 } from "@/modules/portfolio/scroll";
-import { useScroller } from "./SmoothScroll";
 
 /**
  * Turns `/projects` into "scroll to the projects band" on a page that is one
@@ -21,12 +21,11 @@ import { useScroller } from "./SmoothScroll";
  * leave this handler nothing to act on.
  */
 export function SectionRouter() {
-  const scroller = useScroller();
 
   useEffect(() => {
     // A direct load of /projects arrives scrolled to the top; jump, don't glide.
     const landing = sectionFromPath(window.location.pathname);
-    if (landing) revealSection(scroller, landing, true);
+    if (landing) revealSection(nativeScroller, landing, true);
 
     function handleClick(event: MouseEvent) {
       const openingElsewhere =
@@ -52,7 +51,7 @@ export function SectionRouter() {
       // The brand mark and "back to top" both point at the home route.
       if (anchor.pathname === "/" && !anchor.hash) {
         event.preventDefault();
-        navigateToTop(scroller);
+        navigateToTop(nativeScroller);
         return;
       }
 
@@ -60,13 +59,13 @@ export function SectionRouter() {
       if (!section) return;
 
       event.preventDefault();
-      navigateToSection(scroller, section);
+      navigateToSection(nativeScroller, section);
     }
 
     function handlePopState() {
       const section = sectionFromPath(window.location.pathname);
-      if (section) revealSection(scroller, section);
-      else scroller.toTop();
+      if (section) revealSection(nativeScroller, section);
+      else nativeScroller.toTop();
     }
 
     document.addEventListener("click", handleClick);
@@ -76,7 +75,7 @@ export function SectionRouter() {
       document.removeEventListener("click", handleClick);
       window.removeEventListener("popstate", handlePopState);
     };
-  }, [scroller]);
+  }, []);
 
   return null;
 }

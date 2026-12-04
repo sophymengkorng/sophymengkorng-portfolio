@@ -93,7 +93,7 @@ export const SOCIAL_LINKS: readonly ContactLink[] = [
 export const DISCORD = { label: "Discord", handle: "cachewraith.dev" } as const;
 
 export const FOOTER = {
-  builtWith: "Built with Next.js, GSAP & Three.js",
+  builtWith: "Built with Next.js & GSAP",
   disclaimer: "Not an official Minecraft product. Not affiliated with Mojang or Microsoft.",
 } as const;
 

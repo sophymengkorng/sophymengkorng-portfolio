@@ -14,12 +14,10 @@ export function About() {
       <Container>
         <div className={styles.grid}>
           <div className={styles.text}>
-            {/* Fills in word by word as it scrolls up the screen. */}
-            <p className={styles.statement} data-fill>
+            <p className={styles.statement} data-reveal>
               {IDENTITY.bio}
             </p>
-            {/* Slides up line by line as it enters. */}
-            <p className={styles.pitch} data-lines>
+            <p className={styles.pitch} data-reveal>
               {IDENTITY.pitch}
             </p>
           </div>

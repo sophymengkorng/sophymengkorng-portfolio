@@ -131,7 +131,7 @@ export function serializeJsonLd(data: unknown): string {
 
 /**
  * `/llms.txt` (llmstxt.org): a plain-Markdown brief for AI assistants, which
- * would otherwise have to dig the facts out of a WebGL-heavy page.
+ * would otherwise have to dig the facts out of a heavily styled page.
  */
 export function buildLlmsTxt(): string {
   const links = SOCIAL_LINKS.map((link) => `- [${link.label}](${link.href}): ${link.handle}`);

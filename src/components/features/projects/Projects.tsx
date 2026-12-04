@@ -32,9 +32,9 @@ type Variant = "spotlight" | "compact";
  * the grid folds after `COLLAPSED_COUNT` behind a "Show all" button.
  *
  * Everything is server-rendered and complete without JS: every card shows and
- * the toolbar stays `hidden`. The filter, the fold and their Flip animation
- * are the `[data-projects]` effect in MotionDirector — the cards never
- * re-mount, so the scroll-in and scramble effects bound to them survive.
+ * the toolbar stays `hidden`. The filter, the fold and their fade are the
+ * `[data-projects]` effect in MotionDirector — the cards never re-mount, so
+ * the scroll-in reveal bound to them survives.
  * Following a card's link or its source link is counted in the console
  * (`ProjectClickTracker`).
  */
@@ -137,11 +137,8 @@ function hostOf(href: string | null): string | null {
  * advancement toast. The name is the card's link and stretches over the whole
  * card, so the card is one click target and one tab stop; a repo link, when
  * the card already points at the live site, is layered above that stretch —
- * a second anchor can't nest inside the first. Names decode as they enter and
- * again on hover (`data-scramble` inside `data-scramble-row`). The
- * screenshot is walled in by stone blocks that break away as it scrolls in,
- * and a selection wave ripples from the pointer on hover (`data-blocks`, the
- * number of columns).
+ * a second anchor can't nest inside the first. Hover is CSS only: the card
+ * lifts and the screenshot drifts a little, transform and colour alone.
  */
 function ProjectCard({ project, variant }: { project: Project; variant: Variant }) {
   const linked = project.href !== null;
@@ -156,14 +153,13 @@ function ProjectCard({ project, variant }: { project: Project; variant: Variant 
       data-linked={linked || undefined}
       data-featured={project.featured || undefined}
       data-project-slug={project.slug}
-      data-scramble-row
     >
       <div className={styles.media} aria-hidden="true">
         <span className={styles.chrome}>
           <span className={styles.dots} />
           <span className={styles.host}>{host ?? project.slug}</span>
         </span>
-        <span className={styles.shot} data-blocks={spotlight ? 12 : 8}>
+        <span className={styles.shot}>
           {project.coverUrl ? (
             <Image
               src={project.coverUrl}
@@ -195,11 +191,11 @@ function ProjectCard({ project, variant }: { project: Project; variant: Variant 
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span data-scramble>{project.name}</span>
+              {project.name}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : (
-            <span data-scramble>{project.name}</span>
+            project.name
           )}
         </h3>
         {project.description && (

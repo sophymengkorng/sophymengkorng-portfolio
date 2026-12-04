@@ -14,13 +14,9 @@ function itemGlyph(name: string): string {
   return name.slice(0, 2).replace(/^./, (first) => first.toUpperCase());
 }
 
-/** `--n` staggers the float, so no two items bob in step. */
-type FloatStyle = React.CSSProperties & { "--n": number };
-const floatPhase = (item: string): FloatStyle => ({ "--n": ALL_SKILLS.indexOf(item) });
-
 /**
- * The item in a slot: the skill's real logo, floating like a dropped item,
- * over a small shadow that shrinks as it rises. Decorative — the name is
+ * The item in a slot: the skill's real logo over a small shadow, like a
+ * dropped item. Still at rest; it lifts on hover. Decorative — the name is
  * always written beside it or announced elsewhere.
  */
 function ItemLogo({ name }: { name: string }) {
@@ -61,7 +57,6 @@ function Hotbar() {
             className={styles.hotbarSlot}
             data-hotbar-slot={item}
             data-selected={index === 0 ? "" : undefined}
-            style={floatPhase(item)}
           >
             <ItemLogo name={item} />
           </li>
@@ -73,8 +68,7 @@ function Hotbar() {
 
 /**
  * The skills as a hotbar, then an inventory: one row of slots per group inside
- * a GUI panel. Slots pop in one after another as the panel arrives
- * (`data-pop`), like items being picked up.
+ * a GUI panel, which fades up as it arrives.
  * Every slot shows its name; hovering adds the in-game tooltip, which is
  * decorative (it repeats the name and group), so it is hidden from readers.
  */
@@ -92,8 +86,6 @@ export function Skills() {
                   <li
                     key={item}
                     className={styles.slot}
-                    style={floatPhase(item)}
-                    data-pop
                   >
                     <ItemLogo name={item} />
                     <span className={styles.name}>{item}</span>

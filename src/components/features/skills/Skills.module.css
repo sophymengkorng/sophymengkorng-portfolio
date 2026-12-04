@@ -59,7 +59,7 @@
   height: 34px;
 }
 
-/* The selected item lifts and grows, on top of its float. */
+/* The selected item lifts and grows. */
 .hotbarSlot[data-selected] .icon {
   transform: translateY(-3px) scale(1.18);
 }
@@ -119,7 +119,8 @@
   background: color-mix(in srgb, var(--slot) 70%, #ffffff);
 }
 
-/* The item: a logo floating over its own shadow, like a dropped item. */
+/* The item: a logo over its own shadow, like a dropped item. Still at rest,
+   so a grid of skills costs nothing per frame; hover lifts it once. */
 .icon {
   position: relative;
   display: grid;
@@ -127,7 +128,7 @@
   flex: none;
   width: 38px;
   height: 38px;
-  transition: transform 0.25s var(--ease-snap);
+  transition: transform 0.2s var(--ease-out);
 }
 
 .logo {
@@ -135,11 +136,7 @@
   z-index: 1;
   width: 70%;
   height: 70%;
-  /* A hard one-step drop shadow, rasterized once into the item's layer —
-     the float moves the layer, it never repaints it. */
   filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.55));
-  animation: float 3s ease-in-out infinite;
-  animation-delay: calc(var(--n, 0) * -0.41s);
 }
 
 .glyph {
@@ -151,7 +148,6 @@
   font-weight: 700;
 }
 
-/* Shrinks while the item is up, grows as it comes back down. */
 .shadow {
   position: absolute;
   left: 50%;
@@ -160,47 +156,10 @@
   height: 4px;
   margin-left: -29%;
   background: rgba(0, 0, 0, 0.45);
-  animation: shadow 3s ease-in-out infinite;
-  animation-delay: calc(var(--n, 0) * -0.41s);
 }
 
-/* Hover spins the item once, the way a dropped item turns. */
-.slot:hover .logo,
-.hotbarSlot:hover .logo {
-  animation:
-    spin 0.6s var(--ease-out),
-    float 3s ease-in-out 0.6s infinite;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(1px) rotate(-5deg);
-  }
-  50% {
-    transform: translateY(-5px) rotate(5deg);
-  }
-}
-
-@keyframes shadow {
-  0%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0.9;
-  }
-  50% {
-    transform: scaleX(0.6);
-    opacity: 0.45;
-  }
-}
-
-@keyframes spin {
-  from {
-    transform: rotateY(0);
-  }
-  to {
-    transform: rotateY(360deg);
-  }
+.slot:hover .icon {
+  transform: translateY(-3px);
 }
 
 .name {
