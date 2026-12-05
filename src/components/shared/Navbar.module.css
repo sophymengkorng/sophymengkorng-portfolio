@@ -1,17 +1,12 @@
+/* The bar is the same paper as the page (grain included), ruled off by a
+   hairline. Solid, not frosted glass: nothing ghosts through it. */
 .header {
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--nav-height);
-  background: var(--nav-bg);
-  backdrop-filter: saturate(160%) blur(14px);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--dur) var(--ease-out);
-}
-
-.header[data-scrolled] {
-  border-bottom-color: var(--line);
+  background: var(--grain) var(--nav-bg);
+  border-bottom: 1px solid var(--line);
 }
 
 .bar {
@@ -23,43 +18,74 @@
   gap: 24px;
 }
 
+/* Brand: a small accent square, the name, and (on wide screens) the role
+   after a hairline, like the title block of a drawing. */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  min-height: 44px;
   margin-right: auto;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
 }
 
 .mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
 }
 
+.role {
+  display: none;
+  padding-left: 10px;
+  border-left: 1px solid var(--line-strong);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-mute);
+}
+
+@media (min-width: 1080px) {
+  .role {
+    display: inline;
+  }
+}
+
+/* Links fill the bar's height so the active tab can sit on its bottom rule. */
 .links {
   display: flex;
+  align-self: stretch;
   gap: 4px;
   list-style: none;
 }
 
+.links li {
+  display: flex;
+}
+
 .link {
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 999px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: 10px;
   font-size: var(--fs-small);
   color: var(--ink-mute);
-  transition:
-    color var(--dur) var(--ease-out),
-    background-color var(--dur) var(--ease-out);
+  transition: color var(--dur) var(--ease-out);
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms var(--ease-out);
 }
 
 .link:hover {
@@ -68,7 +94,14 @@
 
 .link[aria-current] {
   color: var(--ink);
-  background: var(--surface-2);
+}
+
+.link[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
 }
 
 .actions {
@@ -77,31 +110,116 @@
   gap: 8px;
 }
 
+/* The one accent-filled button on the page: the pen mark says "start here".
+   The arrow leans toward Contact on hover. */
 .cta {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
   font-size: var(--fs-small);
-  font-weight: 500;
-  transition: background-color var(--dur) var(--ease-out);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
 }
 
 .cta:hover {
-  background: var(--ink-soft);
+  background: var(--accent-strong);
+}
+
+.cta:active {
+  transform: translateY(1px);
+}
+
+.ctaArrow {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.cta:hover .ctaArrow {
+  transform: translateX(3px);
+}
+
+/* Phone menu: hidden while the inline links fit. */
+.menu {
+  display: none;
+}
+
+.menuButton {
+  height: 40px;
+  min-width: 64px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease-out);
+}
+
+.menuButton:hover {
+  border-color: var(--ink-faint);
+}
+
+/* Drops from the bar's bottom rule, full width, one ruled row per link. */
+.panel {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  background: var(--grain) var(--nav-bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panelLinks {
+  width: var(--container);
+  margin-inline: auto;
+  padding-block: 4px 12px;
+  list-style: none;
+}
+
+.panelLinks li + li {
+  border-top: 1px solid var(--line);
+}
+
+.panelLink {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.panelLink:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 860px) {
   .links {
     display: none;
   }
+
+  .menu {
+    display: block;
+  }
 }
 
-@media (max-width: 420px) {
-  .name {
+@media (max-width: 400px) {
+  .cta {
     display: none;
   }
 }

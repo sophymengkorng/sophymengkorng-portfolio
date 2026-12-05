@@ -40,7 +40,7 @@
   height: 40px;
   padding: 0 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   font-size: var(--fs-small);
   font-weight: 500;
@@ -66,7 +66,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 20px auto 1fr 16px;
+  grid-template-columns: 20px auto minmax(0, 1fr) 16px;
   align-items: center;
   gap: 12px;
   padding-block: 13px;
@@ -97,8 +97,11 @@ a.row:hover .label {
   font-weight: 500;
 }
 
+/* Long handles (e.g. a Bluesky domain) wrap instead of overflowing. */
 .handle {
   justify-self: end;
+  text-align: right;
+  overflow-wrap: anywhere;
   color: var(--ink-mute);
 }
 

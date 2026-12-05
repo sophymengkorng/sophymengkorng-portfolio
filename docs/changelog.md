@@ -5,6 +5,100 @@ every change that lands on `master`.
 
 ## Unreleased (2026-12-05)
 
+### Added: Bluesky in Contact
+- **What:** a Bluesky row (`@cachewraith.bsky.social`) after X, linking to
+  https://bsky.app/profile/cachewraith.bsky.social in a new tab. Added to
+  `SOCIAL_LINKS` (so also JSON-LD `sameAs` and `llms.txt`); icon
+  `siBluesky` from Simple Icons.
+- **Why:** Somonor asked for his Bluesky profile to be on the page.
+
+### Fixed: sideways scroll on 320px phones
+- **What:** a project's hostname is now one line cut with an ellipsis, and
+  Contact handles may wrap (`overflow-wrap: anywhere`, handle column
+  `minmax(0, 1fr)`).
+- **Why:** on a 320px screen the Projects index row for a long hostname
+  (`dbml.hushstackcambodia.site`, no spaces to break at) ran 6px past the
+  edge and the whole page scrolled sideways. Checked at 320/360/375/390px.
+
+### Added: Facebook and Instagram in Contact
+- **What:** two rows after X in the Contact profile list: Facebook
+  (`hongsomonor`, https://www.facebook.com/hongsomonor) and Instagram
+  (`@somonor.hong`, https://www.instagram.com/somonor.hong/), each opening
+  the profile in a new tab. Added to `SOCIAL_LINKS`, so both also land in
+  JSON-LD `sameAs` and `llms.txt`; icons from Simple Icons (`siFacebook`,
+  `siInstagram`).
+- **Why:** Somonor asked for all his public profiles to be reachable from
+  the page.
+
+### Added: Telegram in Contact
+- **What:** a Telegram row (`@somonor`) in the Contact profile list, linking
+  to `https://t.me/somonor` in a new tab, which opens the Telegram profile
+  (in the app if installed, else on the web). Added to `SOCIAL_LINKS`, so
+  it also lands in JSON-LD `sameAs` and `llms.txt`; icon from Simple Icons
+  (`siTelegram`).
+- **Why:** Somonor wanted a direct chat channel for recruiters besides email.
+- **Also:** the Copy email button lost its pill shape (6px radius), the last
+  pill button left after the homepage revision.
+
+### Changed: "Hire me" button
+- **Why:** it was a black block styled exactly like the hero's "Email me",
+  so the main call to action didn't stand out from the rest of the bar.
+  Somonor asked for it to be revised.
+- **What:** now the only accent-filled button on the page, with a right
+  arrow (new `ArrowRightIcon`) that nudges toward Contact on hover, and
+  semibold text. Contrast: 5.9:1 light, 7.5:1 dark. The header's buttons
+  (Hire me, theme toggle, Menu) went from 36px to 40px tall for easier
+  tapping.
+
+### Changed: projects section, plates and a ruled index
+- **Why:** after the homepage revision, Projects was the one part still
+  using the stock template: white rounded cards in a screenshot grid, pill
+  tags, and a large grey letter standing in for a missing screenshot, which
+  read as a broken image. Somonor asked for it to be revised too.
+- **Featured:** a plate, not a card. The screenshot sits in a hairline
+  frame on the page, with the details beside it, a "Featured" label carrying
+  the nav's accent square, and the arrow next to the name.
+- **The rest:** a ruled index, one row per project (thumbnail, name, host
+  in mono, two-line description, stack as plain text, Source link, arrow).
+  Easier to scan than a card grid and much shorter on phones.
+- **No cover:** diagonal hatching instead of the first letter.
+- **Controls:** filter chips and Show all lose the pill shape (6px radius).
+
+### Changed: homepage, navbar and background, "spec sheet" direction
+- **Why:** after the cleanup the page was readable but still looked like
+  the stock developer template: pill nav over frosted glass, a boxed
+  profile card next to the hero copy, a flat off-white page and the usual
+  teal accent. Somonor asked for a revision of the homepage, navbar and
+  page background with no AI slop. The new direction, picked with the
+  UI/UX Pro Max editorial-grid guidance, is a printed spec sheet: paper,
+  ink, hairline rules and one signal colour. It suits a backend engineer
+  and doesn't lean on gradients, glow, glass or motion.
+- **Background:** warm paper tone with a faint tiled SVG grain (`--grain`,
+  a plain body background image, so no scroll cost) and, from 900px, two
+  fixed page rails framing the content. Section rules and the hero's bands
+  now run out to meet the rails (`--rail-inset`).
+- **Palette:** teal replaced by a red-orange accent (`#b5390a` light,
+  `#ff7a45` dark); neutrals warmed. All text colours re-checked for WCAG AA
+  on `--bg` and `--surface-2`. Theme colours and the share image follow.
+- **Shape:** buttons, the theme toggle and the skip link lose the pill
+  shape (6px radius); card radii tightened to 10/14px.
+- **Navbar:** solid paper bar with a permanent hairline, no blur. The "SH"
+  monogram tile became a small accent square; the role shows beside the
+  name from 1080px. The active section is a 2px accent tab on the bar's
+  bottom rule, not a grey pill.
+- **Phone menu (fix):** under 860px the section links used to just
+  disappear, so phones had no section navigation. A new `MobileMenu`
+  island adds a Menu button with a ruled dropdown (Escape, outside click
+  and link click close it).
+- **Hero:** the boxed profile card is gone. A top line carries
+  availability on the left and place + local time on the right; the name
+  is set very large on two lines with the photo and handle beside it; the
+  statement sits beside the intro and buttons in a ruled band; a
+  three-cell facts strip closes the hero. "Based in" moved from
+  `HERO_FACTS` to the new `IDENTITY.location`.
+- **ScrollSpy:** the `data-scrolled` sentinel was removed, since the nav
+  rule is always shown now.
+
 ### Changed: style cleanup
 - **Why:** Somonor found parts of the redesign noisy, hard to read and
   "AI slop": template patterns such as uppercase eyebrow labels, a serif

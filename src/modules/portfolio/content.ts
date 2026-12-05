@@ -22,6 +22,8 @@ export const IDENTITY = {
   lastName: "Hong",
   handle: "cachewraith",
   role: "Backend Software Engineer",
+  /** Shown on the hero's top line, next to the local time. */
+  location: "Phnom Penh, Cambodia",
   /** The line above the name. Keep it true — recruiters read it first. */
   availability: { label: "Available", detail: "for backend roles & freelance work" },
   /** The hero statement, one sentence. */
@@ -35,12 +37,11 @@ export const IDENTITY = {
   photoAlt: "Portrait of Somonor Hong",
 } as const;
 
-/** The profile card's local-time row, for remote recruiters. */
+/** The hero's local clock, for remote recruiters. */
 export const LOCAL_TIME = { zone: "Asia/Phnom_Penh", offset: "UTC+7" } as const;
 
-/** The label/value rows in the hero's profile card; a "Local time" row follows them. */
+/** The label/value cells in the ruled strip that closes the hero. */
 export const HERO_FACTS: readonly Fact[] = [
-  { label: "Based in", value: "Phnom Penh, Cambodia" },
   { label: "Currently", value: "Scholarar Cambodia" },
   { label: "Focus", value: "APIs · Microservices" },
   { label: "Open to", value: "Full-time · Remote · Freelance" },
@@ -294,7 +295,16 @@ export const SOCIAL_LINKS: readonly ContactLink[] = [
     handle: "Somonor Hong",
     external: true,
   },
+  { label: "Telegram", href: "https://t.me/somonor", handle: "@somonor", external: true },
   { label: "X", href: "https://x.com/cachewraith", handle: "@cachewraith", external: true },
+  {
+    label: "Bluesky",
+    href: "https://bsky.app/profile/cachewraith.bsky.social",
+    handle: "@cachewraith.bsky.social",
+    external: true,
+  },
+  { label: "Facebook", href: "https://www.facebook.com/hongsomonor", handle: "hongsomonor", external: true },
+  { label: "Instagram", href: "https://www.instagram.com/somonor.hong/", handle: "@somonor.hong", external: true },
 ];
 
 /**
@@ -304,7 +314,7 @@ export const SOCIAL_LINKS: readonly ContactLink[] = [
 export const OTHER_PROFILES: readonly string[] = ["https://www.reddit.com/user/Outrageous-Pilot-943/"];
 
 /** Discord has no URL, so it renders as a plain row rather than a link. */
-export const DISCORD = { label: "Discord", handle: "cachewraith.dev" } as const;
+export const DISCORD = { label: "Discord", handle: "cachewraith.com" } as const;
 
 export const FOOTER = {
   builtWith: "Designed and built with Next.js. Self-hosted.",

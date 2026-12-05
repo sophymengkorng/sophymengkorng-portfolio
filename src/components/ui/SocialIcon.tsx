@@ -1,4 +1,4 @@
-import { siDiscord, siGithub, siX } from "simple-icons";
+import { siBluesky, siDiscord, siFacebook, siGithub, siInstagram, siTelegram, siX } from "simple-icons";
 import { MailIcon } from "./Icons";
 
 /**
@@ -12,7 +12,11 @@ const LINKEDIN =
 const PATHS: Readonly<Record<string, string>> = {
   GitHub: siGithub.path,
   LinkedIn: LINKEDIN,
+  Telegram: siTelegram.path,
   X: siX.path,
+  Bluesky: siBluesky.path,
+  Facebook: siFacebook.path,
+  Instagram: siInstagram.path,
   Discord: siDiscord.path,
 };
 

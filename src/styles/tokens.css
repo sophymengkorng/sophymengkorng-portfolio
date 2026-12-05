@@ -2,60 +2,68 @@
  * Design tokens. Two palettes, light and dark, switched by `data-theme` on
  * <html> (set before first paint by the boot script in the layout).
  *
- * The system is deliberately quiet: warm neutrals, one teal accent used
- * sparingly (links, the current-role dot, focus rings), hairline borders and
- * almost no shadow. Type does the work: Geist for everything, Geist Mono only
- * for small data such as dates. Every text colour passes WCAG AA on --bg.
+ * The idea is a printed spec sheet: warm paper, ink-black type, hairline
+ * rules, and one signal colour (a red-orange, like a pen mark on a drawing)
+ * kept for the few things that should catch the eye: links, the current-role
+ * dot, the active nav tab, focus rings. No gradients, no glow, no glass.
+ * Every text colour passes WCAG AA on --bg and --surface-2.
  */
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #fafaf8;
-  --surface: #ffffff;
-  --surface-2: #f3f3f0;
-  --line: #e8e6e1;
-  --line-strong: #d5d2ca;
+  --bg: #f6f5f1;
+  --surface: #fdfcfa;
+  --surface-2: #eeede7;
+  --line: #dbd8ce;
+  --line-strong: #c8c4b9;
 
-  --ink: #141417;
-  --ink-soft: #3a3a41;
-  --ink-mute: #5c5c65;
-  --ink-faint: #74747d;
+  --ink: #151513;
+  --ink-soft: #393833;
+  --ink-mute: #5a5952;
+  --ink-faint: #6b6a62;
 
-  --accent: #0e7a6c;
-  --accent-strong: #0a5f54;
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent: #b5390a;
+  --accent-strong: #9a3412;
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
   --accent-contrast: #ffffff;
-  --ok: #16a34a;
+  --ok: #15803d;
 
-  --shadow-sm: 0 1px 2px rgba(20, 20, 23, 0.04), 0 1px 1px rgba(20, 20, 23, 0.03);
-  --shadow-md: 0 1px 2px rgba(20, 20, 23, 0.04), 0 8px 24px -8px rgba(20, 20, 23, 0.1);
-  --nav-bg: color-mix(in srgb, var(--bg) 78%, transparent);
+  --shadow-sm: 0 1px 2px rgba(21, 21, 19, 0.05);
+  --shadow-md: 0 1px 2px rgba(21, 21, 19, 0.05), 0 8px 24px -8px rgba(21, 21, 19, 0.12);
+  --nav-bg: var(--bg);
+
+  /* Paper grain: a tiled SVG noise of faint dark specks under the content.
+     It is a plain background image, so it costs nothing while scrolling. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.18 0 0 0 -0.065'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0c0d10;
-  --surface: #131418;
-  --surface-2: #1a1b20;
-  --line: #24262c;
-  --line-strong: #34373e;
+  --bg: #0e0e0d;
+  --surface: #151513;
+  --surface-2: #1c1c1a;
+  --line: #262624;
+  --line-strong: #36352f;
 
-  --ink: #ededee;
-  --ink-soft: #c5c6ca;
-  --ink-mute: #a0a2a8;
-  --ink-faint: #868991;
+  --ink: #ecebe6;
+  --ink-soft: #c6c4bc;
+  --ink-mute: #a3a199;
+  --ink-faint: #8a887f;
 
-  --accent: #4fd1b5;
-  --accent-strong: #7ddfc9;
+  --accent: #ff7a45;
+  --accent-strong: #ffa37a;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
-  --accent-contrast: #06231d;
+  --accent-contrast: #1a0a03;
   --ok: #4ade80;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
-  --nav-bg: color-mix(in srgb, var(--bg) 72%, transparent);
+  --nav-bg: var(--bg);
+
+  /* The same noise in light specks, read as film grain on the dark page. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.4 0 0 0 -0.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 :root {
@@ -65,16 +73,19 @@
   --container: min(100% - 2 * var(--gutter), var(--content-max));
   --section-pad: clamp(56px, 8vw, 96px);
   --nav-height: 64px;
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 20px;
+  /* The page rails sit this far outside the content measure, and section
+     rules reach out to meet them. Zero on small screens, where rails hide. */
+  --rail-inset: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
 
   /* Motion — short and quiet */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur: 180ms;
 
   /* Fluid type scale */
-  --fs-display: clamp(2.4rem, 4.6vw, 3.75rem);
   --fs-h2: 1.125rem;
   --fs-h3: clamp(1.1rem, 0.4vw + 1rem, 1.25rem);
   --fs-lead: clamp(1.08rem, 0.5vw + 0.95rem, 1.3rem);
@@ -84,4 +95,10 @@
 
   --font-body: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --rail-inset: clamp(20px, 2.5vw, 32px);
+  }
 }

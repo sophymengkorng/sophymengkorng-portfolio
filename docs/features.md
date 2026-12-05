@@ -8,16 +8,23 @@ listed under [Client islands](#client-islands).
 Every section after the hero uses the same frame (`ui/Section`): a plain
 label on the left, content on the right (see [Architecture → Styling](./architecture.md#styling)).
 
-1. **Hero** (`features/hero/Hero.tsx`): availability line, name as the `<h1>`,
-   role, a one-sentence statement, intro, and the calls to action (Email me,
-   View projects, GitHub, LinkedIn). On the right a plain profile card: the
-   photo with name and handle, then label/value rows from `HERO_FACTS` and a
-   "Local time" row (`LocalTime`). Under 900px the card drops below the copy.
+1. **Hero** (`features/hero/Hero.tsx`): laid out like the title block of a
+   spec sheet. A top line: availability (green dot) on the left,
+   `IDENTITY.location` and the local time (`LocalTime`, mono) on the right.
+   Then the name as the `<h1>`, set very large on two lines (first / last),
+   the role under it, and the 200px photo (shown at 128px) bottom-aligned on
+   the right with the handle as its caption. Two ruled bands follow: the
+   one-sentence statement beside the intro and calls to action (Email me,
+   View projects, GitHub, LinkedIn), then a three-cell facts strip from
+   `HERO_FACTS` split by vertical hairlines. The hero has no bottom padding:
+   the About section's top rule closes the strip. Under 900px the statement
+   band stacks; under 640px the facts become label/value rows; under 600px
+   the photo moves above the name at 88px.
 2. **About** (`features/about`): the narrative paragraphs, then "What I
    bring" as a two-column list separated by hairlines.
 3. **Experience** (`features/experience`): a timeline. One trunk runs down
    the left of the entries with a dot per chapter (work, own products,
-   training, education), newest first; current chapters have a filled teal
+   training, education), newest first; current chapters have a filled accent
    dot. Dates sit in their own column (above the title on phones). Details
    are a plain bulleted list; a sub-project (e.g. the Laravel Blog API) nests
    one level with hollow bullets. Spoken languages close the section.
@@ -27,26 +34,45 @@ label on the left, content on the right (see [Architecture → Styling](./archit
    from `SKILL_GROUPS`, grouped by level, and the practices as one line.
    Nothing is listed twice.
 5. **Projects** (`features/projects`): from the console. Featured projects are
-   wide two-column spotlights; the rest are cards in a 2/1-column grid. The
-   stack filter only appears when there are at least two stacks to pick
-   from. See [Projects & console API](./projects-and-console-api.md).
+   framed plates (screenshot beside the details); the rest form a ruled
+   index, one row per project (thumbnail, name, host, two-line description,
+   stack as plain text, Source link, arrow). The stack filter only appears
+   when there are at least two stacks to pick from. See
+   [Projects & console API](./projects-and-console-api.md).
 6. **Contact** (`features/contact`): lead text, the email address large (it
-   is the mailto link), a Copy email button, and a list of profiles.
+   is the mailto link), a Copy email button, and a list of profiles: GitHub,
+   LinkedIn, Telegram (`t.me/somonor`, opens the Telegram profile), X,
+   Bluesky, Facebook, Instagram, and Discord as a plain row (it has no
+   profile URL). Long handles wrap rather than overflow.
 
 ## Navbar
 
-Sticky, translucent (a `backdrop-filter` blur over the page — one element,
-only repainted when content scrolls under it). Brand mark + name on the left,
-section links, the theme toggle and a "Hire me" button that jumps to Contact.
-Under 860px the section links hide; the brand, toggle and "Hire me" stay.
+Sticky and solid: the same paper (and grain) as the page, ruled off by a
+hairline. No frosted glass, so nothing ghosts through. On the left a small
+accent square, the name and, from 1080px, the role after a hairline. Section
+links fill the bar's height; the active one (`aria-current`) gets a 2px
+accent tab sitting on the bar's bottom rule. Then the theme toggle and the
+**Hire me** button, which jumps to Contact. It is the only accent-filled
+button on the page (white on `#b5390a` light, near-black on `#ff7a45` dark,
+both AA), with an arrow that slides 3px right on hover; hover darkens
+(light) or lightens (dark) the fill to `--accent-strong`. The header's
+buttons are 40px tall.
+
+Under 860px the inline links hide and a **Menu** button
+(`shared/MobileMenu.tsx`, a client island) opens a full-width ruled list of
+the sections under the bar. It's a disclosure (`aria-expanded` /
+`aria-controls`), not a modal. It closes on a link click, Escape (focus
+returns to the button), a click outside, or the window growing past 860px.
+The links are plain anchors, so `SectionRouter` still does the scrolling.
+Under 400px "Hire me" hides (Contact is in the menu).
 
 ## Scroll spy
 
 `components/shared/ScrollSpy.tsx`. One `IntersectionObserver` with a
 one-pixel band across the middle of the viewport (`rootMargin: -50% 0 -50% 0`)
-puts `aria-current="location"` on the link of the section being read. A second
-observer watches a sentinel at the top of `<body>` and sets `data-scrolled` on
-the header, which shows its bottom border. No scroll listeners.
+puts `aria-current="location"` on the link of the section being read. No
+scroll listeners. (The nav's bottom rule is always shown now, so the old
+`data-scrolled` sentinel is gone.)
 
 ## Light / dark
 
@@ -78,7 +104,8 @@ screen to select.
 | Component | Why it needs the browser |
 |---|---|
 | `ThemeToggle` | light/dark switch |
-| `ScrollSpy` | active nav link + header border |
+| `ScrollSpy` | active nav link |
+| `MobileMenu` | opens and closes the phone menu |
 | `SectionRouter` | turns section links into in-page scrolls |
 | `ProjectFilter` | stack filter + fold |
 | `ProjectClickTracker` | counts project link clicks |

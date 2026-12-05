@@ -35,7 +35,7 @@ The order is whatever order was arranged in the console.
 |---|---|
 | `index` | its position, `01`, `02`, … |
 | `href` (the card's link) | `liveUrl`, falling back to `repoUrl` |
-| `repoHref` (separate "Source" button) | `repoUrl`, only when the card already links to the live site |
+| `repoHref` (separate "Source" link) | `repoUrl`, only when the card already links to the live site |
 | `hrefLink` | `"live"` or `"repo"`, which link the card is (used for click counting) |
 | `coverUrl` | screenshot; `null` shows a plain tile with the first letter of the name |
 | `featured` | `isFeatured === true` |
@@ -75,14 +75,22 @@ Constants in `modules/portfolio/projects.ts`:
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `COLLAPSED_COUNT` | 6 | grid cards shown before **Show all** (when no filter is picked) |
+| `COLLAPSED_COUNT` | 6 | index rows shown before **Show all** (when no filter is picked) |
 | `FILTER_MIN_PROJECTS` | 4 | fewer projects than this → no filter bar |
 | `FILTER_MAX_CHIPS` | 8 | at most this many stack chips |
-| `CARD_MAX_TAGS` | 4 | compact cards show this many tags, then `+N` |
+| `CARD_MAX_TAGS` | 4 | index rows show this many stack items, then `+N` |
 
-- **Featured** projects lead as wide "spotlight" cards (screenshot on the
-  left, details on the right; stacked under 800px). The rest fill a 3/2/1-column
-  grid. A project with no cover shows its first letter on a soft tint.
+- **Featured** projects lead as plates: the screenshot in a hairline frame
+  on the left, a "Featured" label, the name (with an arrow), host,
+  description, stack and Source link on the right; stacked under 800px. No
+  card box: the plate sits on the page.
+- The rest form a **ruled index**: one row per project with a 152px
+  thumbnail (88px under 600px), the name, host (one line, cut with "…" if
+  too long), a two-line description, the
+  stack as plain text joined by " · ", and an arrow on the right (hidden on
+  phones). The whole row is the link; the Source link sits above it.
+- A project with **no cover** shows diagonal hatching (the drawing-sheet
+  sign for an empty field), not a fake initial.
 - **Stack filter chips** are stacks used by more than one project, most used
   first, case-insensitive (`TypeScript` = `Typescript`).
 - Everything is server-rendered and complete without JS: all cards show and

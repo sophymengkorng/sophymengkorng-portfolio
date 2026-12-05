@@ -10,13 +10,14 @@ exception: they come from the console (see
 | Export | Shown in | Notes |
 |---|---|---|
 | `IDENTITY.name` | hero `<h1>`, nav, page titles, JSON-LD, `llms.txt`, footer | |
-| `IDENTITY.role` | under the name, profile card, share image | |
+| `IDENTITY.role` | under the name, the nav (from 1080px), share image | |
+| `IDENTITY.location` | the hero's top line, before the local time | city, country |
 | `IDENTITY.availability` | the line above the name | `label` (in the accent colour) + `detail`; keep it true, it's the first thing a recruiter reads |
 | `IDENTITY.headline` | the hero statement | one plain sentence |
 | `IDENTITY.intro` | the paragraph under the statement | |
 | `IDENTITY.pitch` | one-line summary | the SEO description is written separately in `seo.ts` |
-| `HERO_FACTS` | the profile card's label/value rows | short pairs; a "Local time" row is added after them |
-| `LOCAL_TIME` | the profile card's "Local time" row | IANA `zone` + the `offset` shown before the clock loads |
+| `HERO_FACTS` | the ruled facts strip that closes the hero | three short pairs (the strip has three columns) |
+| `LOCAL_TIME` | the clock on the hero's top line | IANA `zone` + the `offset` shown before the clock loads |
 | `SECTION_COPY` | each section's label | `title` only, e.g. "Experience" |
 | `NAV_LABELS` | navbar links | |
 | `ABOUT_PARAGRAPHS` | About | the first paragraph is shown in the darker text colour |

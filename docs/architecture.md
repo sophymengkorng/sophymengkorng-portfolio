@@ -40,7 +40,7 @@ src/
 │   ├── ui/                      primitives: Button, Container, Section, SectionHeader,
 │   │                            Icons (line icons), SocialIcon (brand marks, server-only)
 │   ├── shared/                  page chrome and client controllers:
-│   │                            Navbar, ScrollSpy, ThemeToggle, Footer, SectionRouter
+│   │                            Navbar, MobileMenu, ScrollSpy, ThemeToggle, Footer, SectionRouter
 │   └── features/                one folder per section:
 │                                hero, about, experience, skills,
 │                                projects (Projects, ProjectFilter, ProjectClickTracker),
@@ -74,7 +74,7 @@ become client components.
 ```tsx
 <>
   <a className="skip-link" href="#main">Skip to content</a>
-  <Navbar />          // sticky; links, theme toggle, "Hire me"; contains <ScrollSpy />
+  <Navbar />          // sticky; links, theme toggle, "Hire me", <MobileMenu />, <ScrollSpy />
   <main id="main">
     <Hero /> <About /> <Experience /> <Skills /> <Projects /> <Contact />
   </main>
@@ -102,19 +102,31 @@ because it hijacked the wheel and ran every frame (see the [changelog](./changel
 
 - **CSS Modules**, one per component; globals only in `styles/globals.css`.
 - **Tokens** (`styles/tokens.css`): two palettes, light and dark, switched by
-  `data-theme` on `<html>`. Warm neutrals, one teal accent (`--accent`) used
-  sparingly, hairline borders, almost no shadow, 14px card radius. Every text
-  colour passes WCAG AA contrast on the page background. `--container` is
-  the one content width (`min(100% - 2 * gutter, 1120px)`).
+  `data-theme` on `<html>`. The idea is a printed spec sheet: warm paper
+  (`#f6f5f1` / `#0e0e0d`), ink-black type, hairline rules, and one
+  red-orange signal accent (`--accent`: `#b5390a` light, `#ff7a45` dark)
+  kept for links, the current-role dot, the active nav tab and focus rings.
+  Small radii (`--radius-sm` 6px for buttons, `--radius` 10px, `--radius-lg`
+  14px for cards), no pills on buttons, almost no shadow. Every text colour
+  passes WCAG AA on `--bg` and `--surface-2`. `--container` is the one
+  content width (`min(100% - 2 * gutter, 1120px)`).
+- **Background** (`styles/globals.css`): `--grain`, a tiled SVG noise
+  (dark specks on light, light specks on dark), is the body's background
+  image, under the content, so it costs nothing while scrolling. From 900px
+  up, `body::after` draws the **page rails**: two fixed hairlines framing the
+  content measure `--rail-inset` outside it, above the sticky nav
+  (`z-index: 55`) and `pointer-events: none`.
 - **Section frame** (`ui/Section`): from 900px up, each section is a two-column
   grid: a plain `<h2>` label in a 180px column (sticky while you scroll that
-  section) and the content beside it. A hairline on the content measure
-  separates sections. Below 900px the label sits above the content.
+  section) and the content beside it. A hairline above each section reaches
+  out by `--rail-inset` to meet the rails (the hero's bands do the same).
+  Below 900px the label sits above the content and the rails hide.
 - **Type**: Geist for everything, at a few sizes; Geist Mono is loaded but
   only used sparingly. No display serif, no uppercase eyebrow labels. Loaded
   with `next/font/google`, so fonts are self-hosted at build time.
-- **Breakpoints**: 900px (hero and section frame stack), 860px (nav links
-  hide, contact stacks), 800/600px (project cards), 640px (two-column lists
+- **Breakpoints**: 900px (rails show; hero statement band and section frame
+  stack below it), 860px (nav links give way to the Menu button, contact
+  stacks), 800/600px (project cards), 640px (two-column lists
   and the timeline's date column stack).
 - `html` has `scroll-padding-top` equal to the nav height, so in-page jumps
   land below the sticky bar.
