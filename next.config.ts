@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    // 90 is for the hero portrait, whose source is small enough that 75 shows artefacts.
+    qualities: [75, 90],
     remotePatterns: (isDev ? (["http", "https"] as const) : (["https"] as const)).map((protocol) => ({
       protocol,
       hostname: consoleUrl.hostname,

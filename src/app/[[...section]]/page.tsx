@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { About } from "@/components/features/about/About";
 import { Contact } from "@/components/features/contact/Contact";
+import { Experience } from "@/components/features/experience/Experience";
 import { Hero } from "@/components/features/hero/Hero";
 import { Projects } from "@/components/features/projects/Projects";
 import { Skills } from "@/components/features/skills/Skills";
-import { Backdrop } from "@/components/shared/Backdrop";
-import { CommandBar } from "@/components/shared/CommandBar";
 import { Footer } from "@/components/shared/Footer";
-import { MotionDirector } from "@/components/shared/MotionDirector";
 import { Navbar } from "@/components/shared/Navbar";
 import { SectionRouter } from "@/components/shared/SectionRouter";
 import { SECTION_ORDER } from "@/modules/portfolio/constants";
@@ -15,7 +13,7 @@ import { sectionFromPath } from "@/modules/portfolio/navigation";
 import { SECTION_TITLES } from "@/modules/seo/seo";
 
 /**
- * One page, five routes. `/`, `/about`, `/skills`, `/projects` and `/contact`
+ * One page, six routes. `/`, `/about`, `/experience`, `/skills`, `/projects` and `/contact`
  * all serve this same document — the sections are bands on a single scroll, so
  * the route only decides where the page lands. `SectionRouter` does the landing.
  *
@@ -43,19 +41,20 @@ export async function generateMetadata({ params }: PageProps<"/[[...section]]">)
 export default function HomePage() {
   return (
     <>
-      <Backdrop />
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <Navbar />
-      <main className="page">
+      <main id="main">
         <Hero />
         <About />
+        <Experience />
         <Skills />
         <Projects />
         <Contact />
       </main>
       <Footer />
-      <CommandBar />
       <SectionRouter />
-      <MotionDirector />
     </>
   );
 }

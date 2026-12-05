@@ -1,97 +1,85 @@
 # Features
 
-The Minecraft-flavoured parts of the site, and how each one works.
+How each part of the page works. Everything is a server component unless
+listed under [Client islands](#client-islands).
 
-## The hero: 2D pixel island
+## Sections, top to bottom
 
-Files: `components/features/hero/HeroWorld.tsx` (+ `HeroWorld.module.css`),
-`modules/scene/pixelIsland.ts` (the art as data).
+1. **Hero** (`features/hero/Hero.tsx`): availability line, name as the `<h1>`,
+   role, a one-line statement with a serif-italic phrase, intro, and the calls
+   to action (Email me, View projects, GitHub, LinkedIn). On the right a
+   profile card: a teal-tinted cover band with a fine grid and the handle, the
+   photo set into the band's edge, name and role, a 2x2 grid of `HERO_FACTS`,
+   and a footer with your live local time (`LocalTime`) and handle. Under 900px the
+   card drops below the copy. A faint dot grid sits behind the hero, masked so
+   it fades out; it's a static background, not an animation.
+2. **About** (`features/about`): the narrative paragraphs, then four
+   "What I bring" cards.
+3. **Experience** (`features/experience`): a **tree**. One trunk runs down
+   the left with a dot per chapter — work, own products, training, education —
+   newest first; current chapters have a filled teal dot. The period sits left
+   of the trunk (inline above the title on phones). Each node's details hang
+   off it with elbow connectors, and a sub-project (e.g. the Laravel Blog API)
+   branches again. Spoken languages close the section.
+4. **Skills** (`features/skills`): eight core-technology cards, each with a
+   logo, a level badge (Advanced / Proficient / Intermediate) and how it is
+   used; then a toolbox panel with a level legend, logo chips per group (each
+   with a three-dot level meter; the label is in a tooltip and read out to
+   screen readers) and a "Practices" row.
+5. **Projects** (`features/projects`): from the console. Featured projects are
+   wide two-column spotlights; the rest are cards in a 3/2/1-column grid. See
+   [Projects & console API](./projects-and-console-api.md).
+6. **Contact** (`features/contact`): lead text, the email address large, Email
+   me and Copy email buttons, and a list of profiles.
 
-Flat 2D pixel art, no 3D and no WebGL (the three.js island was replaced on
-2026-12-04, see the [changelog](./changelog.md)).
+## Navbar
 
-- **The island** is a hand-drawn tile map in `ISLAND_MAP`, one character per
-  block (`G` grass, `D` dirt, `S` stone, `L` leaves, `W` log, `O` diamond ore,
-  `A` gold ore, `X` glowstone, `C` command block, `.` air). Edit the strings to
-  change the drawing; `pixelIsland.test.ts` checks every row is the same width,
-  uses only known characters, and that glowstone, the command block and the
-  trunk stand on something solid.
-- **Textures** are 8x8 texels per block, generated from a fixed seed
-  (`blockTextures()`), so every render is identical. Colours match the old 3D
-  blocks.
-- **Rendering**: `HeroIsland` is a **server component** that outputs one
-  `<svg>`: each block texture is drawn once in `<defs>` and every tile is a
-  `<use>` of it, with `shape-rendering="crispEdges"`. It's in the HTML, so there
-  is no client JS, no canvas, no frame loop and nothing to download afterwards.
-- **The sky** (`HeroSky`): the hero's CSS gradient, plus a square sun with a
-  halo by day, or a square moon with craters and pixel stars by night, and
-  three flat two-tier clouds.
-- **Motion**: the island floats up and down 12px (6 s) and the clouds sway
-  48px (26–34 s). Transform only, on four elements; off under reduced motion.
-- **Layout**: on wide screens the island sits right of the copy, vertically
-  centred, and the clouds sit in open sky. Under 900px the island drops into
-  the page flow below the copy, so it can never cover text, and the clouds are
-  hidden because a cloud behind text only hurts reading.
+Sticky, translucent (a `backdrop-filter` blur over the page — one element,
+only repainted when content scrolls under it). Brand mark + name on the left,
+section links, the theme toggle and a "Hire me" button that jumps to Contact.
+Under 860px the section links hide; the brand, toggle and "Hire me" stay.
 
-## Day / night theme
+## Scroll spy
 
-Files: `modules/theme/theme.ts` (pure), `modules/theme/dom.ts` (browser),
-`components/shared/ThemeToggle.tsx`, `styles/tokens.css`.
+`components/shared/ScrollSpy.tsx`. One `IntersectionObserver` with a
+one-pixel band across the middle of the viewport (`rootMargin: -50% 0 -50% 0`)
+puts `aria-current="location"` on the link of the section being read. A second
+observer watches a sentinel at the top of `<body>` and sets `data-scrolled` on
+the header, which shows its bottom border. No scroll listeners.
 
-- `data-theme="light|dark"` on `<html>` picks one of two palettes in `tokens.css`.
-- An inline **boot script** in `<head>` (`THEME_BOOT_SCRIPT`) sets it before
-  first paint from `localStorage["theme"]`, or the OS preference, so there's
-  no flash of the wrong theme.
-- `switchTheme` reveals the new theme with a **view transition**: a circle
-  growing from the toggle, one clip-path animated on the compositor rather
-  than every colour transitioning.
-- The hero follows the theme in pure CSS (`:global([data-theme="dark"])` in
-  `HeroWorld.module.css`): the sun is swapped for the moon and stars, clouds
-  turn slate, the island dims slightly while glowstone and the command block
-  brighten. The view transition covers the change, so nothing tweens.
+## Light / dark
 
-## Command bar
+- **Source of truth**: `data-theme` on `<html>`. The boot script in `<head>`
+  sets it before the first paint from the stored choice, else the OS setting,
+  so there's no flash. `modules/theme/theme.ts` is the pure half (tested);
+  `modules/theme/dom.ts` reads, writes and watches the attribute.
+- **Switching** (`ThemeToggle`) uses a view transition with the default
+  220 ms cross-fade; without view transitions, or with reduced motion, it
+  switches instantly. The choice is saved to `localStorage`.
 
-Files: `components/shared/CommandBar.tsx`, `modules/portfolio/navigation.ts`.
+## Project filter and "Show all"
 
-Minecraft chat as a command line. Press **`/`** anywhere (when not typing in a
-field) to focus it.
+`components/features/projects/ProjectFilter.tsx`. With enough projects the
+server renders a stack-filter bar (hidden) and every card. The island then
+folds the grid to `COLLAPSED_COUNT` cards, reveals the bar and the "Show all"
+button, and on each click toggles the cards' `hidden` attribute. No fades.
+After "Show all", focus moves to the first newly shown card.
 
-| Input | Does |
+## Copy email
+
+`components/features/contact/CopyEmail.tsx` writes the address to the
+clipboard and flips the label to "Copied" for two seconds (announced through
+`aria-live`). If the clipboard is blocked, nothing happens; the address is on
+screen to select.
+
+## Client islands
+
+| Component | Why it needs the browser |
 |---|---|
-| `about`, `skills`, `projects`, `contact` | scroll to that section and update the URL |
-| `top`, `~`, `home`, `spawn` | scroll to the top |
-| `time set day` / `time set noon` / `theme light` | day theme |
-| `time set night` / `time set midnight` / `theme dark` | night theme |
-| anything else | "Unknown command: …" |
-
-Input is normalised first: trimmed, lowercased, and a leading `/`, `tp `,
-`cd ` or `./` and a trailing `/` are dropped. So `/tp ./projects/`,
-`cd projects` and `PROJECTS` all work. `resolveCommand` is a pure function
-returning a tagged result, which is what the tests cover.
-
-## Skills: hotbar and inventory
-
-File: `components/features/skills/Skills.tsx`.
-
-- **Hotbar**: every skill in one strip. Scrolling through the section moves the
-  selected slot, like the mouse wheel in the game, and the item's name pops up
-  above it; hovering a slot selects it too. Decorative (the inventory lists the
-  same names), so it's hidden from screen readers. Without JS or with reduced
-  motion it rests on the first slot.
-- **Inventory**: a grey GUI panel, one row of slots per skill group, each with
-  the real logo and its name. Hover shows the in-game tooltip and lifts the item.
-- Logos are server-rendered SVG paths from Simple Icons, so they're in the HTML,
-  not a client bundle.
-
-## Other details
-
-- **Splash text** next to the name: click it to cycle through `SPLASHES`. It
-  pulses like the title screen.
-- **Typewriter** role line in the hero loops: type, hold, erase, retype
-  (`modules/portfolio/typing.ts` is the pure state machine, with tests).
-- **XP bar** under the navbar: fills with page scroll progress; its level
-  number is the section you are in (0 on the hero, 1–4 after).
-- **Active nav link**: the section holding mid-screen is marked `aria-current`.
-- **F3 debug panel** in About, **advancement toasts** on project cards,
-  **multiplayer server list** in Contact, and a grass/dirt **footer**.
+| `ThemeToggle` | light/dark switch |
+| `ScrollSpy` | active nav link + header border |
+| `SectionRouter` | turns section links into in-page scrolls |
+| `ProjectFilter` | stack filter + fold |
+| `ProjectClickTracker` | counts project link clicks |
+| `CopyEmail` | clipboard |
+| `LocalTime` | the profile card's clock (the server only knows the offset; it ticks every 30 s) |

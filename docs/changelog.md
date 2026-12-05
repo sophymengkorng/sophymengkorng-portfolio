@@ -3,6 +3,63 @@
 Newest first. Each entry says **what** changed and **why**. Add an entry with
 every change that lands on `master`.
 
+## 2026-12-05: Professional redesign (merged to master)
+
+### Changed: professional redesign
+- **Why:** the site's job is to get Somonor hired. The Minecraft theme was fun
+  but read as a toy to recruiters, had too much motion, and said too little
+  about real experience. The new page is calm, clean and easy to scan.
+- **New look:** warm neutral light/dark palettes with one teal accent,
+  Geist type with an Instrument Serif italic phrase per heading, hairline
+  borders, rounded cards. Pixel font, pixel icons, bevelled buttons, the dot
+  grid backdrop and the grass footer are gone. New "SH" monogram favicon.
+- **New content** (`content.ts`): availability pill, value statement, a
+  profile card with the **photo** (`src/assets/somonor-hong.png`) and key
+  facts, a longer About with "What I bring", a new **Experience** section and
+  route (`/experience`) — Scholarar Cambodia plus open-source/product work —
+  an optional **Education** block (hidden until filled), skills with how each
+  one is used, and a Contact panel with a copy-email button. Taken from the
+  GitHub profile README, since LinkedIn blocks automated reading.
+- **Skill levels:** every language, framework and tool carries a level —
+  Advanced / Proficient / Intermediate — shown as a badge on core cards and a
+  three-dot meter on chips, with a legend (`SKILL_LEVELS`). Rust and Tauri
+  added at Intermediate; Linux set to Proficient.
+- **Go removed** everywhere (skills, experience, bio, SEO, share image): Somonor
+  hasn't worked in Go. The Share Note project line was dropped from Experience at Somonor's request. FastAPI and Kafka also dropped; Reddit is no longer
+  shown on the page (still in JSON-LD `sameAs` via `OTHER_PROFILES`).
+- **Availability** is a plain text line above the name (a short accent rule,
+  "Available" in the accent colour), not a bordered pill with a pulsing dot —
+  that badge style reads as generic template UI.
+- **Profile card** restyled: a tinted cover band with a fine grid, the photo
+  overlapping its edge, facts as a 2x2 grid with mono labels, and a footer
+  showing the live local time (UTC+7) for remote recruiters. **Why:** the
+  first version was a plain list and looked too simple.
+- **Experience is now a tree** (`TIMELINE`): one trunk with a node per
+  chapter — Scholarar, own products, ETEC Center training, Royal University of
+  Phnom Penh, high school — and each node's details branching off it, with
+  sub-projects branching again. Replaces the separate experience list and the
+  empty Education block. **Why:** Somonor asked for a tree style, and one trunk
+  tells the whole story (study → training → projects → work) at a glance.
+- **Background from Somonor's CV**: university (2023 – present), ETEC Center
+  web-development course (Jan – Aug 2024), high school (2019 – 2022), the RUPP
+  full-stack team project and the Laravel 10 Blog API, spoken languages (Khmer
+  native, English intermediate), and "Phnom Penh" as the location. The phone
+  number and street address in the CV were deliberately left off the public site.
+  The degree node is marked "Exams passed · awaiting graduation" (new `status`
+  field): all final exams are passed and the degree is awarded at graduation.
+- **Share image** now shows the photo, name, role, stack and employer.
+- **SEO:** JSON-LD `worksFor` Scholarar Cambodia; `llms.txt` lists experience
+  and skill levels; titles and description reworded for recruiters.
+
+### Removed
+- GSAP and `@gsap/react` (dependencies), `MotionDirector` and every scroll
+  effect, the 2D pixel island, splash text, typewriter, command bar, XP bar,
+  hotbar/inventory, F3 panel, advancement toasts and server list, plus their
+  tests (`pixelIsland`, `typing`, `favicon`, the command half of `navigation`).
+- **Why:** none of it helps a recruiter, and less JavaScript means a faster page.
+  Section reveals are now a CSS scroll-driven fade (no JS); the project filter
+  and the active nav link are small vanilla islands (`ProjectFilter`, `ScrollSpy`).
+
 ## Unreleased: branch `chore/apex-domain-vps-20261204` (2026-12-04)
 - **Canonical address is now `https://cachewraith.com`** (was `www`); `www`
   301-redirects to it. Changed the fallback in `config/site.ts` and `.env.example`.

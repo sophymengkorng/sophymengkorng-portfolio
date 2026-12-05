@@ -1,18 +1,15 @@
 import type { SectionId } from "./types";
 
 /**
- * DOM ids for the scrollable sections. The command bar and the titlebar nav both
- * resolve to these, so they live in one place rather than being spelled out at
- * each call site.
+ * DOM ids for the scrollable sections. The nav, the scroll spy and the section
+ * router all resolve to these, so they live in one place.
  */
 export const SECTION_IDS = {
-  about: "b-about",
-  skills: "b-skills",
-  projects: "b-projects",
-  contact: "b-contact",
+  about: "about",
+  experience: "experience",
+  skills: "skills",
+  projects: "projects",
+  contact: "contact",
 } as const satisfies Record<SectionId, string>;
 
-export const SECTION_ORDER = ["about", "skills", "projects", "contact"] as const;
-
-/** Aliases accepted by the command bar for "scroll back to the top". */
-export const TOP_ALIASES = ["top", "~", "home", "spawn"] as const;
+export const SECTION_ORDER = ["about", "experience", "skills", "projects", "contact"] as const satisfies readonly SectionId[];

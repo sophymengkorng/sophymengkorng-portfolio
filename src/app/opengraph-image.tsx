@@ -1,16 +1,21 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { IDENTITY } from "@/modules/portfolio/content";
-import { ALTERNATE_NAMES, LOCATION } from "@/modules/seo/seo";
+import { EMPLOYER, LOCATION } from "@/modules/seo/seo";
 
 /**
- * The card shown when the site is shared (and the Person image in the JSON-LD).
- * Rendered once at build time; the night palette from `tokens.css`.
+ * The card shown when the site is shared (and the Person image in the JSON-LD):
+ * photo, name, role. Rendered once at build time in the light palette.
  */
-export const alt = `${IDENTITY.name} — Backend Developer, ${LOCATION.country}`;
+export const alt = `${IDENTITY.name} — ${IDENTITY.role}, ${LOCATION.country}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const photo = await readFile(join(process.cwd(), "src/assets/somonor-hong.png"));
+  const src = `data:image/png;base64,${photo.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -18,22 +23,34 @@ export default function OpengraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "80px",
-          background: "#0f1115",
-          color: "#f3efe3",
-          fontFamily: "monospace",
+          alignItems: "center",
+          gap: 64,
+          padding: "80px 88px",
+          background: "#fafaf8",
+          color: "#141417",
+          fontFamily: "sans-serif",
         }}
       >
-        <div style={{ height: 8, width: 160, background: "#6fcf3a", marginBottom: 32 }} />
-        <div style={{ fontSize: 32, color: "#ffff55" }}>{IDENTITY.joined}</div>
-        <div style={{ fontSize: 112, fontWeight: 700, marginTop: 24 }}>{IDENTITY.name}</div>
-        <div style={{ fontSize: 44, marginTop: 16, opacity: 0.85 }}>
-          {`Backend Developer · Freelancer · ${LOCATION.country}`}
-        </div>
-        <div style={{ fontSize: 30, marginTop: 40, opacity: 0.6 }}>
-          {`aka ${ALTERNATE_NAMES[1]} · Laravel · NestJS · Spring Boot · Next.js`}
+        <img
+          src={src}
+          width={300}
+          height={300}
+          alt=""
+          style={{ borderRadius: 36, border: "1px solid #e8e6e1", objectFit: "cover" }}
+        />
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 26, color: "#0e7a6c", letterSpacing: 2, textTransform: "uppercase" }}>
+            {IDENTITY.role}
+          </div>
+          <div style={{ display: "flex", fontSize: 92, fontWeight: 700, letterSpacing: -3, marginTop: 18 }}>
+            {IDENTITY.name}
+          </div>
+          <div style={{ display: "flex", fontSize: 34, color: "#3a3a41", marginTop: 20, maxWidth: 680 }}>
+            Laravel · NestJS · Spring Boot · PostgreSQL
+          </div>
+          <div style={{ display: "flex", fontSize: 28, color: "#66666f", marginTop: 28 }}>
+            {`${EMPLOYER.name} · ${LOCATION.country} · cachewraith.com`}
+          </div>
         </div>
       </div>
     ),

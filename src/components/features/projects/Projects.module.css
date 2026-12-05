@@ -1,27 +1,30 @@
-/* Layout: toolbar → featured spotlights (one per row, window left, toast
-   right) → a denser grid of compact cards → the "Show all" fold. */
-.projects {
-  display: grid;
-  /* `minmax(0, …)`: the chip row scrolls sideways on phones, and an `auto`
-     track would grow to its full width instead, pushing cards off-screen. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(28px, 3.5vw, 48px);
-}
-
 .empty {
-  margin: 0;
-  font-family: var(--font-pixel);
+  max-width: 60ch;
+  padding: 28px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
   color: var(--ink-mute);
 }
 
-/* ── Toolbar: stack filter + count ──────────────────────────────────── */
+.inlineLink {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
+.projects {
+  display: grid;
+  gap: 20px;
+}
+
+/* Toolbar */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 24px;
+  gap: 12px 20px;
+  margin-bottom: 8px;
 }
 
 .toolbar[hidden] {
@@ -34,566 +37,336 @@
   gap: 8px;
 }
 
-/* An inventory slot: sunken while idle, raised and green once picked. */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 12px;
-  border: 2px solid var(--edge);
-  background: var(--gui);
-  color: var(--gui-ink);
-  font-family: var(--font-pixel);
-  font-size: var(--fs-pixel);
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
   cursor: pointer;
-  box-shadow:
-    inset 2px 2px 0 var(--gui-hi),
-    inset -2px -2px 0 var(--gui-lo);
   transition:
-    background-color 0.15s,
-    color 0.15s,
-    translate 0.15s var(--ease-out);
+    border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
 }
 
 .chip:hover {
-  background: color-mix(in srgb, var(--gui) 80%, var(--accent));
-}
-
-.chip:active {
-  translate: 0 2px;
+  border-color: var(--line-strong);
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.3),
-    3px 3px 0 var(--shadow);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 
-.chip:focus-visible,
-.moreButton:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* The stack size, like an item count in a slot's corner. */
 .count {
   font-family: var(--font-mono);
-  font-size: 0.75em;
-  opacity: 0.75;
+  font-size: var(--fs-xs);
+  opacity: 0.6;
 }
 
 .status {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
-  color: var(--ink-mute);
+  font-size: var(--fs-small);
+  color: var(--ink-faint);
 }
 
-.status::before {
-  content: "> ";
-  color: var(--accent-ink);
-}
-
-/* ── Lists ──────────────────────────────────────────────────────────── */
-
+/* Lists */
 .spotlights,
 .grid {
-  margin: 0;
-  padding: 0;
+  display: grid;
+  gap: 20px;
   list-style: none;
 }
 
-.spotlights {
-  display: grid;
-  gap: clamp(22px, 2.6vw, 36px);
-}
-
 .grid {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 2vw, 28px);
 }
 
-/* Two layers, one owner each: the shell belongs to the scroll-in reveal, the
-   card to CSS hover, so they never fight over `transform`. */
-.item,
-.shell {
-  display: flex;
-  min-width: 0;
+.spotlights li,
+.grid li {
+  display: grid;
 }
 
-/* Fills the cell, so every card in a row is the column's full width. */
-.shell {
-  flex: 1;
+.spotlights li[hidden],
+.grid li[hidden] {
+  display: none;
 }
 
-/* ── Card ───────────────────────────────────────────────────────────── */
-
+/* Card */
 .card {
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
-  width: 100%;
-  border: 2px solid var(--edge);
-  background: var(--panel);
-  box-shadow: 5px 5px 0 var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   transition:
-    transform 0.2s var(--ease-out),
-    box-shadow 0.2s var(--ease-out);
+    border-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
 }
 
-.card[data-linked]:hover,
-.card:has(.link:focus-visible) {
-  transform: translate(-3px, -3px);
-  box-shadow: 8px 8px 0 var(--accent);
+.card[data-linked]:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
-.card[data-featured] {
-  box-shadow: 5px 5px 0 var(--gold);
-}
-
-.card[data-featured][data-linked]:hover,
-.card[data-featured]:has(.link:focus-visible) {
-  box-shadow: 8px 8px 0 var(--gold);
-}
-
-/* The ring goes on the whole card, which is what the link stands for. */
 .card:has(.link:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* ── The browser window ─────────────────────────────────────────────── */
-
 .media {
   position: relative;
-  display: grid;
-  align-content: start;
-  min-width: 0;
-  border-bottom: 2px solid var(--edge);
-}
-
-.chrome {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 7px 12px;
-  background: var(--gui);
-  border-bottom: 2px solid var(--edge);
-  box-shadow:
-    inset 0 2px 0 var(--gui-hi),
-    inset 0 -2px 0 var(--gui-lo);
-}
-
-/* Three square "traffic lights", drawn as one element. */
-.dots {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-right: 24px;
-  background: var(--redstone);
-  box-shadow:
-    12px 0 0 var(--splash),
-    24px 0 0 var(--accent);
-}
-
-.host {
-  min-width: 0;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  padding: 2px 8px;
-  background: var(--slot);
-  color: #f2f2f2;
-  font-family: var(--font-mono);
-  font-size: calc(var(--fs-mono) * 0.95);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  box-shadow:
-    inset 2px 2px 0 rgba(0, 0, 0, 0.35),
-    inset -2px -2px 0 rgba(255, 255, 255, 0.12);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
 }
 
-.shot {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--slot);
-}
-
-/* Screenshots start with the page's own nav, so the crop keeps the top. On
-   hover the image zooms in slightly, anchored at the top. Transform only, so
-   the GPU moves the already-painted image instead of repainting it. */
-.shot img {
+.media img {
   object-fit: cover;
   object-position: top center;
-  transform-origin: top center;
-  transition: transform 0.4s var(--ease-out);
+  transition: transform 400ms var(--ease-out);
 }
 
-.card[data-linked]:hover .shot img {
-  transform: scale(1.03);
+.card[data-linked]:hover .media img {
+  transform: scale(1.02);
 }
 
-/* No cover yet: a stone-block tile with the number on it. */
 .placeholder {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: repeating-conic-gradient(var(--stone-btn) 0 25%, var(--slot) 0 50%) 0 0 / 32px 32px;
-  color: #ffffff;
-  font-family: var(--font-pixel);
-  font-size: clamp(2.5rem, 6vw, 5rem);
-  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 4rem;
+  color: var(--ink-faint);
+  background: radial-gradient(circle at 30% 20%, var(--accent-soft), transparent 60%), var(--surface-2);
 }
 
-/* The advancement frame: a bevelled square holding the number, hanging off
-   the bottom edge of the screenshot. */
-.frame {
-  position: absolute;
-  left: clamp(14px, 1.6vw, 22px);
-  bottom: -24px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 2px solid var(--edge);
-  background: var(--stone-btn);
-  color: #ffffff;
-  font-family: var(--font-pixel);
-  font-size: 1.1rem;
-  font-weight: 700;
-  box-shadow:
-    inset 3px 3px 0 rgba(255, 255, 255, 0.3),
-    inset -3px -3px 0 rgba(0, 0, 0, 0.35),
-    3px 3px 0 var(--shadow);
-  transition: background-color 0.2s;
-}
-
-.card[data-featured] .frame {
-  background: var(--gold);
-  color: #1a1200;
-}
-
-.card[data-linked]:hover .frame {
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-/* ── The toast ──────────────────────────────────────────────────────── */
-
-/* A column whose action row sinks to the bottom, so cards in a row line up. */
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  padding: 38px clamp(16px, 1.8vw, 24px) clamp(16px, 1.8vw, 22px);
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px 22px 22px;
 }
 
-.toast {
-  font-family: var(--font-pixel);
-  font-size: var(--fs-pixel);
-  color: var(--gold);
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+}
+
+.badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.host {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-faint);
 }
 
 .name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-project);
-  font-weight: 700;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
 }
 
 .link {
-  color: inherit;
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.link:focus-visible {
   outline: none;
 }
 
-/* Stretches the name's link over the card, so the card is the click target. */
+/* The whole card is the link's click target. */
 .link::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
+.arrow {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-faint);
+  transition:
+    color var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+.card:hover .arrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
 .description {
-  margin: 0;
-  max-width: 62ch;
-  line-height: 1.55;
-  color: var(--ink-soft);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--ink-mute);
+}
+
+.compact .description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .stack {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 4px 0 10px;
+  margin-top: 4px;
 }
 
 .tag {
-  padding: 2px 8px;
-  background: var(--bg-raised);
-  border: 1px solid var(--line-strong);
-  font-family: var(--font-mono);
-  font-size: calc(var(--fs-mono) * 0.95);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: var(--fs-xs);
   color: var(--ink-soft);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 2px dashed var(--line);
-}
-
-.visit,
-.source {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 2px solid var(--edge);
-  font-family: var(--font-pixel);
-  font-size: var(--fs-pixel);
-  text-decoration: none;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-}
-
-/* Not a link itself — it labels the card's stretched link. */
-.visit {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.3);
-}
-
-/* Layered above the stretched link so it stays its own click target. */
 .source {
   position: relative;
   z-index: 1;
-  background: var(--gui);
-  color: var(--gui-ink);
-  box-shadow:
-    inset 2px 2px 0 var(--gui-hi),
-    inset -2px -2px 0 var(--gui-lo);
+  justify-self: start;
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition:
+    color var(--dur) var(--ease-out),
+    text-decoration-color var(--dur) var(--ease-out);
 }
 
 .source:hover {
-  background: var(--ink);
-  color: var(--bg);
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
-.source:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Spotlight: media and body side by side. */
+.spotlight {
+  grid-template-rows: none;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
 
-/* ── Compact: the grid card ─────────────────────────────────────────── */
-
-/* Only the rarer toast earns a line on a small card. */
-.compact:not([data-featured]) .toast {
-  display: none;
+.spotlight .media {
+  aspect-ratio: auto;
+  min-height: 300px;
+  border-bottom: 0;
+  border-right: 1px solid var(--line);
 }
 
-.compact .chrome {
-  padding: 5px 10px;
+.spotlight .body {
+  align-content: center;
+  padding: clamp(24px, 3.5vw, 40px);
+  gap: 14px;
 }
 
-.compact .dots {
-  width: 6px;
-  height: 6px;
-  margin-right: 18px;
-  box-shadow:
-    9px 0 0 var(--splash),
-    18px 0 0 var(--accent);
+.spotlight .name {
+  font-size: clamp(1.3rem, 1vw + 1rem, 1.6rem);
 }
 
-.compact .frame {
-  width: 40px;
-  height: 40px;
-  bottom: -20px;
-  font-size: 0.95rem;
+.spotlight .description {
+  font-size: var(--fs-body);
 }
 
-.compact .body {
-  padding-top: 32px;
-}
-
-.compact .name {
-  font-size: clamp(1.05rem, 1.1vw, 1.25rem);
-}
-
-/* Three lines at most, so a long description can't stretch the whole row. */
-.compact .description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  font-size: 0.94em;
-}
-
-.compact .visit,
-.compact .source {
-  min-height: 30px;
-  padding: 0 10px;
-}
-
-/* ── Spotlight: window left, toast right ────────────────────────────── */
-
-@media (min-width: 901px) {
-  .spotlight {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-
-  .spotlight .media {
-    border-bottom: 0;
-    border-right: 2px solid var(--edge);
-  }
-
-  .spotlight .frame {
-    left: auto;
-    right: -26px;
-    bottom: clamp(16px, 2vw, 24px);
-  }
-
-  .spotlight .body {
-    justify-content: center;
-    padding: clamp(24px, 3vw, 44px);
-    padding-left: clamp(40px, 4vw, 56px);
-  }
-
-  .spotlight .actions {
-    margin-top: 6px;
-  }
-
-  /* Alternate sides down the list, so a run of spotlights zig-zags. */
-  .spotlights > .item:nth-child(even) .spotlight {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  }
-
-  .spotlights > .item:nth-child(even) .spotlight .media {
-    order: 2;
-    border-right: 0;
-    border-left: 2px solid var(--edge);
-  }
-
-  .spotlights > .item:nth-child(even) .spotlight .frame {
-    right: auto;
-    left: -26px;
-  }
-
-  .spotlights > .item:nth-child(even) .spotlight .body {
-    padding-left: clamp(24px, 3vw, 44px);
-    padding-right: clamp(40px, 4vw, 56px);
-  }
-}
-
-/* ── Show all ───────────────────────────────────────────────────────── */
-
-.more {
+/* Footer: Show all + GitHub */
+.footer {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-}
-
-.more[hidden] {
-  display: none;
+  gap: 12px 24px;
+  margin-top: 12px;
 }
 
 .moreButton {
-  min-height: 46px;
-  padding: 0 24px;
-  border: 2px solid var(--edge);
-  background: var(--stone-btn);
-  color: #ffffff;
-  font-family: var(--font-pixel);
-  font-size: 0.95rem;
+  height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-small);
+  font-weight: 500;
   cursor: pointer;
-  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
-  box-shadow:
-    inset 3px 3px 0 rgba(255, 255, 255, 0.3),
-    inset -3px -4px 0 rgba(0, 0, 0, 0.3),
-    4px 4px 0 var(--shadow);
-  transition:
-    background-color 0.2s,
-    translate 0.15s var(--ease-out),
-    box-shadow 0.15s var(--ease-out);
+  transition: background-color var(--dur) var(--ease-out);
 }
 
 .moreButton:hover {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  text-shadow: none;
+  background: var(--surface-2);
 }
 
-.moreButton:active {
-  translate: 4px 4px;
-  box-shadow:
-    inset 3px 3px 0 rgba(255, 255, 255, 0.3),
-    inset -3px -4px 0 rgba(0, 0, 0, 0.3),
-    0 0 0 var(--shadow);
+.moreButton[hidden] {
+  display: none;
 }
 
-/* ── Breakpoints ────────────────────────────────────────────────────── */
+.githubLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-mute);
+  transition: color var(--dur) var(--ease-out);
+}
 
-@media (max-width: 1100px) {
+.githubLink:hover {
+  color: var(--accent);
+}
+
+.githubLink svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 1000px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 640px) {
-  .grid {
+@media (max-width: 800px) {
+  .spotlight {
     grid-template-columns: 1fr;
   }
 
-  .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  /* One swipeable row of chips instead of a wall of them. */
-  .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-inline: -4px;
-    padding: 4px 4px 8px;
-    scrollbar-width: thin;
-  }
-
-  .chip {
-    flex: none;
+  .spotlight .media {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
 }
 
-@media (max-width: 480px) {
-  .frame {
-    width: 44px;
-    height: 44px;
-    bottom: -22px;
-    font-size: 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card[data-linked]:hover .shot img {
-    transform: none;
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
 }

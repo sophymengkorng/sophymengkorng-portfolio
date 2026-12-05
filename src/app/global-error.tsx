@@ -16,14 +16,14 @@ export default function GlobalError({
       <body>
         <div className={styles.wrap}>
           <div className={styles.panel}>
-            <h1 className={styles.code}>PANIC</h1>
-            <p className={styles.line}>kernel panic — not syncing.</p>
+            <h1 className={styles.code}>Something went wrong</h1>
+            <p className={styles.line}>The site failed to load. Please try again.</p>
             {error.digest ? (
               <p className={styles.digest}>ref: {error.digest}</p>
             ) : null}
             <div className={styles.actions}>
               <button className={styles.button} type="button" onClick={reset}>
-                Reboot
+                Try again
               </button>
             </div>
           </div>

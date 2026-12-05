@@ -4,69 +4,58 @@
   place-items: center;
   padding: 40px 20px;
   background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
 }
 
 .panel {
   width: 100%;
-  max-width: 560px;
+  max-width: 520px;
   text-align: center;
 }
 
 .code {
-  margin: 0 0 20px;
-  font-family: var(--font-display);
-  font-size: clamp(3.2rem, 11vw, 6.5rem);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--redstone);
-  text-shadow: 0.06em 0.06em 0 var(--text-shadow);
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
 .line {
   margin: 0 0 6px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
-  line-height: 1.8;
-  color: var(--ink-soft);
+  color: var(--ink-mute);
 }
 
 .digest {
   margin: 12px 0 0;
   font-family: var(--font-mono);
-  font-size: var(--fs-mono);
+  font-size: var(--fs-xs);
   color: var(--ink-faint);
   word-break: break-all;
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 .button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 260px;
-  height: 50px;
-  padding: 0 26px;
-  border: 2px solid var(--edge);
-  background: var(--stone-btn);
-  color: #ffffff;
-  font-family: var(--font-pixel);
-  font-size: 1.05rem;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--fs-small);
+  font-weight: 500;
   cursor: pointer;
-  box-shadow:
-    inset 3px 3px 0 rgba(255, 255, 255, 0.3),
-    inset -3px -4px 0 rgba(0, 0, 0, 0.3);
-  transition: background-color 0.2s;
+  transition: background-color var(--dur) var(--ease-out);
 }
 
-.button:hover,
-.button:focus-visible {
-  background: var(--accent);
-  color: var(--accent-contrast);
+.button:hover {
+  background: var(--ink-soft);
 }

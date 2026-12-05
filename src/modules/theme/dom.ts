@@ -20,33 +20,18 @@ export function writeTheme(theme: Theme): void {
 }
 
 /**
- * Applies a theme, revealing it through a circle that grows out of `origin`
- * (the toggle, usually). A view transition snapshots the page once and animates
- * one clip-path on the compositor — far cheaper than transitioning every
+ * Applies a theme with a short cross-fade. A view transition snapshots the page
+ * once and fades on the compositor — far cheaper than transitioning every
  * colour on every element. Without view transitions, or with reduced motion,
  * the theme simply switches.
  */
-export function switchTheme(theme: Theme, origin?: { x: number; y: number }): void {
+export function switchTheme(theme: Theme): void {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || reduceMotion) {
     writeTheme(theme);
     return;
   }
-
-  const x = origin?.x ?? window.innerWidth - 40;
-  const y = origin?.y ?? 32;
-  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-
-  const transition = document.startViewTransition(() => writeTheme(theme));
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" },
-      );
-    })
-    // Skipped transition (another one started, tab hidden): the theme still applied.
-    .catch(() => {});
+  document.startViewTransition(() => writeTheme(theme));
 }
 
 /** Calls `listener` whenever the theme attribute changes. Returns the unsubscribe. */

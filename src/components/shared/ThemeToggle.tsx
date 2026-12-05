@@ -12,7 +12,7 @@ import styles from "./ThemeToggle.module.css";
 const subscribe = (onChange: () => void) => watchTheme(onChange);
 const getServerSnapshot = (): Theme | null => null;
 
-/** Day ⇄ night. Both icons are always rendered; CSS shows the right one. */
+/** Light ⇄ dark. Both icons are always rendered; CSS shows the right one. */
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, readTheme, getServerSnapshot);
 
@@ -20,12 +20,9 @@ export function ThemeToggle() {
     <button
       type="button"
       className={styles.toggle}
-      aria-label="Night mode"
+      aria-label="Dark mode"
       aria-pressed={theme === null ? undefined : theme === "dark"}
-      onClick={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        switchTheme(nextTheme(readTheme()), { x: box.left + box.width / 2, y: box.top + box.height / 2 });
-      }}
+      onClick={() => switchTheme(nextTheme(readTheme()))}
     >
       <SunIcon className={styles.sun} />
       <MoonIcon className={styles.moon} />

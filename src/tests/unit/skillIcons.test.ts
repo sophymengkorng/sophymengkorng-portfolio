@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { SKILL_GROUPS } from "@/modules/portfolio/content";
+import { CORE_SKILLS, SKILL_GROUPS } from "@/modules/portfolio/content";
 import { luminance, skillIcon } from "@/modules/portfolio/skillIcons";
 
 describe("skillIcon", () => {
   it("has a logo for every listed skill", () => {
-    for (const item of SKILL_GROUPS.flatMap((group) => group.items)) {
-      expect(skillIcon(item), item).not.toBeNull();
+    const names = [...SKILL_GROUPS.flatMap((group) => group.items.map((item) => item.name)), ...CORE_SKILLS.map((skill) => skill.name)];
+    for (const name of names) {
+      expect(skillIcon(name), name).not.toBeNull();
     }
   });
 
-  it("draws near-black brands in white so they show on dark slots", () => {
-    expect(skillIcon("Next.js")?.color).toBe("#ffffff");
-    expect(skillIcon("GitHub")?.color).toBe("#ffffff");
+  it("leaves near-black brands to currentColor so they show in dark mode", () => {
+    expect(skillIcon("Next.js")?.color).toBeNull();
     expect(skillIcon("Laravel")?.color).toBe("#FF2D20");
   });
 

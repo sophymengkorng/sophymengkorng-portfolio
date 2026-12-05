@@ -1,46 +1,45 @@
 import { SECTION_ORDER } from "@/modules/portfolio/constants";
-import { SECTION_COPY } from "@/modules/portfolio/content";
+import { IDENTITY, NAV_LABELS } from "@/modules/portfolio/content";
 import { sectionHref } from "@/modules/portfolio/navigation";
+import { ScrollSpy } from "./ScrollSpy";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./Navbar.module.css";
 
 /**
- * Fixed top bar. `aria-current` on the links, the XP bar's fill and its level
- * number are driven by `MotionDirector` through the `data-nav-link`,
- * `data-scroll-progress` and `data-xp-level` hooks, so this stays a server
- * component; only the theme toggle is a client island.
+ * Sticky top bar. It stays a server component: `aria-current` on the links and
+ * the bar's bottom border are set by the `ScrollSpy` island through the
+ * `data-nav-link` and `data-nav` hooks; the theme toggle is the other island.
  */
 export function Navbar() {
   return (
-    <header className={styles.header}>
-      <nav className={styles.bar} aria-label="Sections">
+    <header className={styles.header} data-nav>
+      <nav className={styles.bar} aria-label="Primary">
         {/* A plain anchor on purpose: SectionRouter upgrades it to a smooth scroll to the top (see there for why not next/link). */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/" className={styles.brand}>
-          <span className={styles.block} aria-hidden="true" />
-          cachewraith
+          <span className={styles.mark} aria-hidden="true">
+            SH
+          </span>
+          <span className={styles.name}>{IDENTITY.name}</span>
           <span className="sr-only">, back to top</span>
         </a>
         <ul className={styles.links}>
           {SECTION_ORDER.map((section) => (
             <li key={section}>
               <a className={styles.link} href={sectionHref(section)} data-nav-link={section}>
-                <span className={styles.num} aria-hidden="true">
-                  {SECTION_COPY[section].index}
-                </span>
-                {section}
+                {NAV_LABELS[section]}
               </a>
             </li>
           ))}
         </ul>
-        <ThemeToggle />
+        <div className={styles.actions}>
+          <ThemeToggle />
+          <a className={styles.cta} href={sectionHref("contact")}>
+            Hire me
+          </a>
+        </div>
       </nav>
-      <div className={styles.xp} aria-hidden="true">
-        <span className={styles.fill} data-scroll-progress />
-        <span className={styles.level} data-xp-level>
-          0
-        </span>
-      </div>
+      <ScrollSpy />
     </header>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { IDENTITY } from "@/modules/portfolio/content";
 import { buildJsonLd, HOME_TITLE, KEYWORDS, SEO_DESCRIPTION, serializeJsonLd } from "@/modules/seo/seo";
@@ -18,10 +18,12 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-/** Headings, labels and buttons — the Minecraft half of the type. */
-const pixelify = Pixelify_Sans({
+/** One emphasised phrase per heading, in italic. */
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-pixelify",
+  weight: "400",
+  style: "italic",
+  variable: "--font-serif-display",
   display: "swap",
 });
 
@@ -68,8 +70,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3efe3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1115" },
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0d10" },
   ],
   colorScheme: "light dark",
 };
@@ -84,7 +86,7 @@ export default function RootLayout({
     // attribute legitimately differs from the server's HTML.
     <html
       lang="en"
-      className={`${geist.variable} ${geistMono.variable} ${pixelify.variable}`}
+      className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
       suppressHydrationWarning
     >
       <head>

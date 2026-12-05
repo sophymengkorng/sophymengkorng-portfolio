@@ -1,158 +1,143 @@
-.layout {
+.panel {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: clamp(40px, 5vw, 96px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 64px);
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
-.caption {
-  margin-bottom: 14px;
-  font-family: var(--font-pixel);
-  font-size: var(--fs-pixel);
-  color: var(--ink-mute);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.primary {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 20px;
+}
+
+.lead {
+  max-width: 52ch;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
 }
 
 .email {
-  display: inline-block;
-  position: relative;
-  padding-bottom: 0.1em;
-  font-family: var(--font-display);
-  font-size: var(--fs-email);
-  font-weight: 700;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-  transition: color 0.2s;
-}
-
-/* A chunky block underline that fills in from the left on hover. */
-.email::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0.09em;
-  min-height: 4px;
-  background: var(--accent);
-  transform: scaleX(0.15);
-  transform-origin: left;
-  transition: transform 0.5s var(--ease-out);
+  font-size: clamp(1.25rem, 2.2vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  word-break: break-all;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--dur) var(--ease-out);
 }
 
 .email:hover {
-  color: var(--accent-ink);
+  text-decoration-color: var(--accent);
 }
 
-.email:hover::after,
-.email:focus-visible::after {
-  transform: scaleX(1);
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
 }
 
-/* Its own line under the caption. */
-.email > span {
-  display: block;
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out);
 }
 
-/* The server list sits in a sunken GUI panel. */
-.servers {
+.copy:hover {
+  background: var(--surface-2);
+}
+
+.copy svg {
+  width: 16px;
+  height: 16px;
+}
+
+.links {
   display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 8px;
+  align-content: start;
   list-style: none;
-  border: 2px solid var(--edge);
-  background: #121317;
-  box-shadow: 6px 6px 0 var(--shadow);
+  border-top: 1px solid var(--line);
 }
 
-.server {
+.row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: 36px auto 1fr 16px;
   align-items: center;
   gap: 14px;
-  padding: 10px 12px;
-  border: 2px solid transparent;
-  color: #ffffff;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-small);
 }
 
-/* Selected server: the game's white outline. */
-a.server:hover,
-a.server:focus-visible {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.06);
-  outline: none;
+a.row .label {
+  transition: color var(--dur) var(--ease-out);
 }
 
-.server > svg {
-  color: rgba(255, 255, 255, 0.5);
-  transition: transform 0.3s var(--ease-snap);
-}
-
-a.server:hover > svg {
-  color: #ffffff;
-  transform: translate(2px, -2px);
+a.row:hover .label {
+  color: var(--accent);
 }
 
 .icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  background: var(--stone-btn);
-  font-family: var(--font-pixel);
-  font-size: 1.2rem;
-  font-weight: 700;
-  box-shadow:
-    inset 3px 3px 0 rgba(255, 255, 255, 0.25),
-    inset -3px -3px 0 rgba(0, 0, 0, 0.35);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
-a.server:hover .icon {
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.text {
-  display: grid;
-  min-width: 0;
+.icon svg {
+  width: 17px;
+  height: 17px;
 }
 
 .label {
-  font-family: var(--font-pixel);
-  font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .handle {
+  justify-self: end;
+  color: var(--ink-mute);
   font-family: var(--font-mono);
-  font-size: var(--fs-mono);
-  color: #a8a8a8;
-  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
 }
 
-.ping {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
+.arrow {
+  width: 15px;
+  height: 15px;
+  color: var(--ink-faint);
+  transition:
+    color var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
 }
 
-.ping span {
-  width: 3px;
-  background: #3a3a3a;
+a.row:hover .arrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
 }
 
-.live span {
-  background: #55ff55;
-}
-
-@media (max-width: 900px) {
-  .layout {
+@media (max-width: 860px) {
+  .panel {
     grid-template-columns: 1fr;
   }
 }

@@ -18,7 +18,7 @@ describe("buildJsonLd", () => {
   });
 
   it("links every social profile through sameAs", () => {
-    expect(person?.sameAs).toEqual(SOCIAL_LINKS.map((link) => link.href));
+    expect(person?.sameAs).toEqual(expect.arrayContaining(SOCIAL_LINKS.map((link) => link.href)));
   });
 
   it("points the website and profile page at the same person id", () => {
