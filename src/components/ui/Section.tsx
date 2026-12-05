@@ -9,13 +9,13 @@ interface SectionProps {
   children: React.ReactNode;
 }
 
-/** A content band: the header, then the body, both on the container measure. */
+/** A content band: the label in a narrow left column, the body beside it. Stacked on small screens. */
 export function Section({ id, copy, children }: SectionProps) {
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
-      <Container>
+      <Container className={styles.grid}>
         <SectionHeader id={`${id}-title`} copy={copy} />
-        {children}
+        <div className={styles.body}>{children}</div>
       </Container>
     </section>
   );

@@ -3,6 +3,54 @@
 Newest first. Each entry says **what** changed and **why**. Add an entry with
 every change that lands on `master`.
 
+## Unreleased (2026-12-05)
+
+### Changed: style cleanup
+- **Why:** Somonor found parts of the redesign noisy, hard to read and
+  "AI slop": template patterns such as uppercase eyebrow labels, a serif
+  italic word in every heading, numbered feature cards, dot meters and
+  scroll-in fades. The cleanup follows well-known developer portfolios
+  (Brittany Chiang, Lee Robinson, Emil Kowalski): plain headings, dates in a
+  column, few boxes, readable contrast.
+- **Section frame:** each section is now a plain label ("About",
+  "Experience"…) in a left column with the content beside it. Gone: the
+  "— ABOUT" eyebrow, the serif-italic phrase, the trailing full stop and the
+  lead lines. Instrument Serif is no longer loaded. Section padding is
+  smaller, and the divider runs on the content measure, not edge to edge.
+- **Contrast:** `--ink-mute` and `--ink-faint` darkened (light) and
+  lightened (dark) so small labels pass WCAG AA.
+- **Hero:** role in plain text, not mono caps; the headline is one plain
+  sentence; no dot-grid texture. The profile card lost its cover band, grid
+  pattern, "cachewraith" tag, shadow and footer. It's now photo, name and
+  handle, then label/value rows with local time as the last row.
+- **About:** "What I bring" is a two-column list, not four numbered cards.
+- **Experience:** same single trunk with a dot per entry, but no elbow
+  connectors on every bullet, no kind badges and no mono-caps dates.
+  Details are a normal bulleted list. `TIMELINE_KINDS` removed.
+- **Skills:** nothing listed twice. Core skills are a two-column list with
+  the level as a word; the rest of the toolbox is grouped by level
+  (Advanced / Proficient / Intermediate). The three-dot meters and legend
+  are gone. `SKILL_LEVELS` no longer has `dots`.
+- **Projects:** 2-column grid (fits beside the label), no hover lift or
+  shadow, plain "Featured" text instead of a pill, and the stack filter only
+  shows when there are at least two stacks to choose from.
+- **Contact:** no boxed panel and no "Email me" button next to the email
+  address, which is already the link. `CONTACT_COPY.primaryCta` removed.
+- **Motion:** the scroll-in fade-up (`data-reveal`) removed everywhere.
+- **Copy:** em dashes replaced with plain punctuation in `content.ts`.
+
+### Changed: current-job duties in more detail
+- **What:** the work node in `TIMELINE` lists concrete duties instead of
+  generic lines: API migration from Laravel to NestJS with parity testing,
+  Laravel admin-portal features, community features with AI moderation, a
+  Spring Boot notification microservice over RabbitMQ, and read-only AI
+  tooling. Period set to "Nov 2025 – Present"; `TypeScript` and `Bun` added
+  to the node's stack.
+- **Why:** the old lines were too vague to show what the job involves.
+- **Kept off on purpose:** company policy, so no internal project names,
+  codebase figures, endpoint paths or hostnames. Only describe the kind of
+  work.
+
 ## 2026-12-05: Professional redesign (merged to master)
 
 ### Changed: professional redesign

@@ -37,7 +37,9 @@ const GITHUB = SOCIAL_LINKS.find((link) => link.label === "GitHub");
 export async function Projects() {
   const projects = await getProjects();
   const { spotlight, grid } = splitFeatured(projects);
-  const filters = projects.length >= FILTER_MIN_PROJECTS ? stackFilters(projects) : [];
+  // A filter needs at least two choices besides "All" to be worth showing.
+  const stacks = projects.length >= FILTER_MIN_PROJECTS ? stackFilters(projects) : [];
+  const filters = stacks.length >= 2 ? stacks : [];
   const folds = grid.length > COLLAPSED_COUNT;
 
   return (
@@ -85,7 +87,7 @@ export async function Projects() {
           {spotlight.length > 0 && (
             <ol className={styles.spotlights}>
               {spotlight.map((project) => (
-                <li key={project.slug} data-project data-tags={tagsAttribute(project)} data-reveal>
+                <li key={project.slug} data-project data-tags={tagsAttribute(project)}>
                   <ProjectCard project={project} variant="spotlight" />
                 </li>
               ))}
@@ -100,7 +102,6 @@ export async function Projects() {
                   data-project
                   data-tags={tagsAttribute(project)}
                   data-extra={position >= COLLAPSED_COUNT || undefined}
-                  data-reveal
                 >
                   <ProjectCard project={project} variant="compact" />
                 </li>
@@ -165,8 +166,8 @@ function ProjectCard({ project, variant }: { project: Project; variant: Variant 
             fill
             sizes={
               spotlight
-                ? "(max-width: 900px) 100vw, 640px"
-                : "(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 360px"
+                ? "(max-width: 800px) 100vw, 500px"
+                : "(max-width: 600px) 100vw, 440px"
             }
           />
         ) : (

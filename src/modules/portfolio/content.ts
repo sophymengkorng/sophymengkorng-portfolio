@@ -8,7 +8,6 @@ import type {
   SkillLevel,
   SpokenLanguage,
   Strength,
-  TimelineKind,
   TimelineNode,
 } from "./types";
 
@@ -25,12 +24,8 @@ export const IDENTITY = {
   role: "Backend Software Engineer",
   /** The line above the name. Keep it true — recruiters read it first. */
   availability: { label: "Available", detail: "for backend roles & freelance work" },
-  /** The hero statement; `emphasis` is set in the serif italic. */
-  headline: {
-    before: "I build ",
-    emphasis: "reliable backend systems",
-    after: " — APIs, real-time services and the infrastructure behind them.",
-  },
+  /** The hero statement, one sentence. */
+  headline: "I build reliable backend systems: APIs, real-time services and the infrastructure behind them.",
   intro:
     "Software engineer at Scholarar Cambodia, working across Laravel, NestJS and Spring Boot. " +
     "I care about clean architecture, secure defaults and services that stay fast under real traffic.",
@@ -40,10 +35,10 @@ export const IDENTITY = {
   photoAlt: "Portrait of Somonor Hong",
 } as const;
 
-/** The profile card's footer clock: your local time, for remote recruiters. */
+/** The profile card's local-time row, for remote recruiters. */
 export const LOCAL_TIME = { zone: "Asia/Phnom_Penh", offset: "UTC+7" } as const;
 
-/** The facts in the hero's profile card (a 2x2 grid — keep it to four). */
+/** The label/value rows in the hero's profile card; a "Local time" row follows them. */
 export const HERO_FACTS: readonly Fact[] = [
   { label: "Based in", value: "Phnom Penh, Cambodia" },
   { label: "Currently", value: "Scholarar Cambodia" },
@@ -52,34 +47,11 @@ export const HERO_FACTS: readonly Fact[] = [
 ];
 
 export const SECTION_COPY = {
-  about: {
-    eyebrow: "About",
-    title: "Backend engineer, end to end.",
-    accent: "end to end",
-  },
-  experience: {
-    eyebrow: "Experience",
-    title: "Where I've been building.",
-    accent: "building",
-    lead: "Work, projects and education on one tree — newest first.",
-  },
-  skills: {
-    eyebrow: "Skills",
-    title: "The stack I ship with.",
-    accent: "ship with",
-    lead: "What I reach for, and how I actually use it.",
-  },
-  projects: {
-    eyebrow: "Projects",
-    title: "Selected work.",
-    accent: "work",
-    lead: "Products and tools I designed, built and shipped.",
-  },
-  contact: {
-    eyebrow: "Contact",
-    title: "Let's work together.",
-    accent: "together",
-  },
+  about: { title: "About" },
+  experience: { title: "Experience" },
+  skills: { title: "Skills" },
+  projects: { title: "Projects" },
+  contact: { title: "Contact" },
 } as const satisfies Record<SectionId, SectionCopy>;
 
 /** Short labels for the navigation bar, in page order. */
@@ -93,8 +65,8 @@ export const NAV_LABELS = {
 
 export const ABOUT_PARAGRAPHS: readonly string[] = [
   "I'm a backend-focused software engineer from Cambodia. Day to day I design REST APIs, build administrative portals, develop real-time communication services, integrate payment systems and move slow work into asynchronous background jobs.",
-  "I work mainly in PHP, TypeScript and Java — Laravel, NestJS and Spring Boot on the server, Next.js when a project needs a front end. Outside work I ship my own products end to end, from the database schema to the CI pipeline and the Linux server they run on.",
-  "I also use AI-assisted engineering seriously: Claude Code and Codex CLI with custom agents, reusable skills and multi-agent workflows for implementation, code review and testing — to move faster without lowering the bar on what ships.",
+  "I work mainly in PHP, TypeScript and Java: Laravel, NestJS and Spring Boot on the server, and Next.js when a project needs a front end. Outside work I ship my own products end to end, from the database schema to the CI pipeline and the Linux server they run on.",
+  "I also use AI-assisted engineering seriously: Claude Code and Codex CLI with custom agents, reusable skills and multi-agent workflows for implementation, code review and testing. It lets me move faster without lowering the bar on what ships.",
 ];
 
 export const ABOUT_STRENGTHS: readonly Strength[] = [
@@ -116,14 +88,6 @@ export const ABOUT_STRENGTHS: readonly Strength[] = [
   },
 ];
 
-/** The small label on each tree node. */
-export const TIMELINE_KINDS = {
-  work: "Work",
-  projects: "Projects",
-  training: "Training",
-  education: "Education",
-} as const satisfies Record<TimelineKind, string>;
-
 /**
  * The experience tree, newest first: work, own products, training and
  * education on one trunk. Each node's `branches` hang off it; a branch with a
@@ -134,17 +98,19 @@ export const TIMELINE: readonly TimelineNode[] = [
     kind: "work",
     title: "Software Engineer (Backend)",
     org: "Scholarar Cambodia",
-    period: "Present",
+    period: "Nov 2025 – Present",
     current: true,
     summary:
-      "Building backend services for Scholarar's education platform — the APIs behind its mobile app, website and admin portal.",
+      "Building backend services for Scholarar's education platform: the APIs behind its mobile app, website and admin portal.",
     branches: [
-      { text: "Develop NestJS API services for the mobile app, website and administrative portal: module structure, business logic and service integrations." },
-      { text: "Build administrative portals and REST APIs in Laravel with authentication, role-based authorization, third-party services and payment-gateway integration." },
-      { text: "Build notification microservices in Spring Boot inside a distributed architecture, using RabbitMQ for asynchronous communication between services." },
+      { text: "Migrate a production Laravel API to NestJS and TypeScript, keeping the same routes, auth, validation, responses and database writes so both can run side by side. Parity is checked with request-replay tests." },
+      { text: "Build admin-portal features and REST APIs in Laravel: role-based authorization, queued spreadsheet imports with in-browser row fixing, booking and scheduling flows, and subscription plans." },
+      { text: "Build community features (groups, posts, follows and ranked feeds), including AI-assisted content moderation with a capped token budget." },
+      { text: "Build a notification microservice in Spring Boot, fed through RabbitMQ with an outbox hand-off from the main API." },
+      { text: "Build read-only internal tooling that lets AI assistants inspect the database, routes and logs safely, behind a read-only database role, an SQL guard and secret redaction." },
       { text: "Design PostgreSQL schemas and indexes, and use Redis for caching, temporary data and queues." },
     ],
-    stack: ["NestJS", "Laravel", "Spring Boot", "PostgreSQL", "Redis", "RabbitMQ", "Docker"],
+    stack: ["NestJS", "TypeScript", "Bun", "Laravel", "Spring Boot", "PostgreSQL", "Redis", "RabbitMQ", "Docker"],
   },
   {
     kind: "projects",
@@ -153,7 +119,7 @@ export const TIMELINE: readonly TimelineNode[] = [
     orgHref: "https://github.com/cachewraith",
     period: "Ongoing",
     current: true,
-    summary: "Designing, building and operating my own products end to end — 100+ public repositories on GitHub.",
+    summary: "Designing, building and running my own products end to end. 100+ public repositories on GitHub.",
     branches: [
       {
         title: "Wraithgrid",
@@ -200,7 +166,7 @@ export const TIMELINE: readonly TimelineNode[] = [
     summary: "Completed all coursework and final exams; the degree is awarded at the upcoming graduation.",
     branches: [
       {
-        title: "Full-stack team project — fast-food website",
+        title: "Full-stack team project: fast-food website",
         points: [
           "Owned the backend: a Laravel REST API on MySQL, consumed by a Next.js and Tailwind CSS front end.",
           "Built the admin dashboard for creating, editing and removing menu items.",
@@ -224,18 +190,18 @@ export const SPOKEN_LANGUAGES: readonly SpokenLanguage[] = [
 ];
 
 /**
- * How well I know each tool, shown as a three-dot meter with a label.
+ * How well I know each tool, shown as a plain label.
  * Edit freely — keep it honest; interviewers will ask.
  */
 export const SKILL_LEVELS = {
-  advanced: { label: "Advanced", dots: 3 },
-  proficient: { label: "Proficient", dots: 2 },
-  intermediate: { label: "Intermediate", dots: 1 },
-} as const satisfies Record<SkillLevel, { label: string; dots: number }>;
+  advanced: { label: "Advanced" },
+  proficient: { label: "Proficient" },
+  intermediate: { label: "Intermediate" },
+} as const satisfies Record<SkillLevel, { label: string }>;
 
 /** The headline technologies, each with how it is used. Every name needs a logo in `skillIcons.ts`. */
 export const CORE_SKILLS: readonly CoreSkill[] = [
-  { name: "Laravel", level: "advanced", usage: "Admin portals and REST APIs — auth, authorization, business logic, payment gateways." },
+  { name: "Laravel", level: "advanced", usage: "Admin portals and REST APIs: auth, authorization, business logic and payment gateways." },
   { name: "NestJS", level: "advanced", usage: "API services for mobile apps, websites and admin portals, organised into clean modules." },
   { name: "Spring Boot", level: "proficient", usage: "Notification microservices inside a distributed architecture." },
   { name: "PostgreSQL", level: "proficient", usage: "Relational schema design, SQL, indexing and query tuning." },
@@ -245,7 +211,11 @@ export const CORE_SKILLS: readonly CoreSkill[] = [
   { name: "Next.js", level: "proficient", usage: "Front ends and dashboards wired to the APIs I build." },
 ];
 
-/** The wider toolbox, as logo chips with a level. Every item needs a logo in `skillIcons.ts`. */
+/**
+ * The whole toolbox by category, each item with a level. The page lists the
+ * ones not already in `CORE_SKILLS`, grouped by level; `llms.txt` lists all.
+ * Every item needs a logo in `skillIcons.ts`.
+ */
 export const SKILL_GROUPS: readonly SkillGroup[] = [
   {
     heading: "Languages",
@@ -289,7 +259,7 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
   },
 ];
 
-/** Ways of working, shown as plain tags (no logos). */
+/** Ways of working, shown as one plain line. */
 export const PRACTICES: readonly string[] = [
   "REST API design",
   "WebSocket",
@@ -302,8 +272,7 @@ export const PRACTICES: readonly string[] = [
 ];
 
 export const CONTACT_COPY = {
-  lead: "I'm open to full-time backend roles, remote positions and freelance projects. Tell me about the team or the problem — email is the fastest way to reach me.",
-  primaryCta: "Email me",
+  lead: "I'm open to full-time backend roles, remote positions and freelance projects. Tell me about the team or the problem. Email is the fastest way to reach me.",
   copyLabel: "Copy email",
   copiedLabel: "Copied",
 } as const;
@@ -343,4 +312,4 @@ export const FOOTER = {
 
 /** Shown in the projects section when the console has nothing published. */
 export const PROJECTS_EMPTY =
-  "Projects are being updated — in the meantime, see my work on GitHub.";
+  "Projects are being updated. In the meantime, see my work on GitHub.";

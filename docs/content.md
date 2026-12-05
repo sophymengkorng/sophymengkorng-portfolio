@@ -12,22 +12,21 @@ exception: they come from the console (see
 | `IDENTITY.name` | hero `<h1>`, nav, page titles, JSON-LD, `llms.txt`, footer | |
 | `IDENTITY.role` | under the name, profile card, share image | |
 | `IDENTITY.availability` | the line above the name | `label` (in the accent colour) + `detail`; keep it true, it's the first thing a recruiter reads |
-| `IDENTITY.headline` | the hero statement | `emphasis` is set in the serif italic |
+| `IDENTITY.headline` | the hero statement | one plain sentence |
 | `IDENTITY.intro` | the paragraph under the statement | |
 | `IDENTITY.pitch` | one-line summary | the SEO description is written separately in `seo.ts` |
-| `HERO_FACTS` | the profile card's 2x2 fact grid | keep it to four short label/value pairs |
-| `LOCAL_TIME` | the profile card's footer clock | IANA `zone` + the `offset` shown before the clock loads |
-| `SECTION_COPY` | each section header | `eyebrow`, `title`, optional `accent` (a phrase inside `title` set in the serif italic) and `lead` |
+| `HERO_FACTS` | the profile card's label/value rows | short pairs; a "Local time" row is added after them |
+| `LOCAL_TIME` | the profile card's "Local time" row | IANA `zone` + the `offset` shown before the clock loads |
+| `SECTION_COPY` | each section's label | `title` only, e.g. "Experience" |
 | `NAV_LABELS` | navbar links | |
-| `ABOUT_PARAGRAPHS` | About | the first paragraph is shown larger |
-| `ABOUT_STRENGTHS` | About → "What I bring" cards | four reads best |
-| `TIMELINE` | Experience tree | newest first; one node per chapter: `kind` (`work`/`projects`/`training`/`education`), `title`, `org`, optional `orgHref`, `period` (free text), `current` (filled dot), `status` (short note beside the kind label), `summary`, `branches`, `stack`. A branch is `{ text }` (a leaf), `{ title, text }`, or `{ title, points }` (a sub-project whose points branch off it) |
-| `TIMELINE_KINDS` | the small label on each node | |
+| `ABOUT_PARAGRAPHS` | About | the first paragraph is shown in the darker text colour |
+| `ABOUT_STRENGTHS` | About → "What I bring" list | four reads best (two rows of two) |
+| `TIMELINE` | Experience timeline | newest first; one node per chapter: `kind` (`work`/`projects`/`training`/`education`, not shown on the page), `title`, `org`, optional `orgHref`, `period` (free text), `current` (filled dot), `status` (short note after the org), `summary`, `branches`, `stack`. A branch is `{ text }` (a bullet), `{ title, text }`, or `{ title, points }` (a sub-project whose points nest under it). Don't name the employer's internal projects; describe the work |
 | `SPOKEN_LANGUAGES` | the line under the tree, `llms.txt`, JSON-LD `knowsLanguage` | |
-| `SKILL_LEVELS` | Skills → the level meter and its legend | `advanced` (3 dots, "best"), `proficient` (2, "good"), `intermediate` (1, "medium"); rename the labels here |
-| `CORE_SKILLS` | Skills → the eight cards | `{ name, level, usage }`; the level shows as a labelled badge; each name needs a logo |
-| `SKILL_GROUPS` | Skills → toolbox rows with logo chips | items are `{ name, level }`, the level shows as dots; each name needs a logo |
-| `PRACTICES` | Skills → "Practices" row | plain tags, no logos |
+| `SKILL_LEVELS` | Skills → the level words | `advanced`, `proficient`, `intermediate`; rename the labels here |
+| `CORE_SKILLS` | Skills → the core list | `{ name, level, usage }`; the level shows as a word; each name needs a logo |
+| `SKILL_GROUPS` | Skills → "Also in the toolbox" (by level), `llms.txt` (by category) | items are `{ name, level }`; items also in `CORE_SKILLS` are skipped on the page; each name needs a logo |
+| `PRACTICES` | Skills → "Practices" line | joined with " · " |
 | `CONTACT_COPY` | Contact lead text and button labels | |
 | `EMAIL`, `SOCIAL_LINKS`, `DISCORD` | Contact (and GitHub/LinkedIn in the hero) | `EMAIL` and `SOCIAL_LINKS` also feed JSON-LD (`email`, `sameAs`) and `llms.txt` |
 | `OTHER_PROFILES` | not shown | extra `sameAs` URLs for search engines (Reddit) |

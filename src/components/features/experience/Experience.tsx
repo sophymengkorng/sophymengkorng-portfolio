@@ -1,20 +1,18 @@
 import { Section } from "@/components/ui/Section";
 import { SECTION_IDS } from "@/modules/portfolio/constants";
-import { SECTION_COPY, SPOKEN_LANGUAGES, TIMELINE, TIMELINE_KINDS } from "@/modules/portfolio/content";
+import { SECTION_COPY, SPOKEN_LANGUAGES, TIMELINE } from "@/modules/portfolio/content";
 import type { TimelineBranch, TimelineNode } from "@/modules/portfolio/types";
 import styles from "./Experience.module.css";
 
-/** A list of branches with tree connectors; a sub-project's points nest one level. */
+/** A node's details as a plain bulleted list; a sub-project's points nest one level. */
 function Branches({ branches }: { branches: readonly TimelineBranch[] }) {
   return (
     <ul className={styles.branches}>
       {branches.map((branch) => (
         <li key={branch.title ?? branch.text} className={styles.branch}>
-          <p className={styles.leaf}>
-            {branch.title && <strong className={styles.leafTitle}>{branch.title}</strong>}
-            {branch.title && branch.text && <span className={styles.dash}> — </span>}
-            {branch.text}
-          </p>
+          {branch.title && <strong className={styles.branchTitle}>{branch.title}</strong>}
+          {branch.title && branch.text && ": "}
+          {branch.text}
           {branch.points && branch.points.length > 0 && (
             <Branches branches={branch.points.map((point) => ({ text: point }))} />
           )}
@@ -26,17 +24,9 @@ function Branches({ branches }: { branches: readonly TimelineBranch[] }) {
 
 function Node({ node }: { node: TimelineNode }) {
   return (
-    <li className={styles.node} data-kind={node.kind} data-current={node.current || undefined} data-reveal>
+    <li className={styles.node} data-current={node.current || undefined}>
       <p className={styles.period}>{node.period}</p>
-      <span className={styles.rail} aria-hidden="true">
-        <span className={styles.dot} />
-      </span>
       <div className={styles.body}>
-        <p className={styles.meta}>
-          <span className={styles.kind}>{TIMELINE_KINDS[node.kind]}</span>
-          {node.status && <span className={styles.status}>{node.status}</span>}
-          <span className={styles.periodInline}>{node.period}</span>
-        </p>
         <h3 className={styles.title}>{node.title}</h3>
         <p className={styles.org}>
           {node.orgHref ? (
@@ -47,6 +37,7 @@ function Node({ node }: { node: TimelineNode }) {
           ) : (
             node.org
           )}
+          {node.status && <span className={styles.status}> · {node.status}</span>}
         </p>
         {node.summary && <p className={styles.summary}>{node.summary}</p>}
         {node.branches && node.branches.length > 0 && <Branches branches={node.branches} />}
@@ -66,14 +57,14 @@ function Node({ node }: { node: TimelineNode }) {
 }
 
 /**
- * The experience tree: one trunk, a node per chapter (work, own products,
- * training, education), newest first. Each node's details branch off it with
- * tree connectors; current chapters have a filled dot.
+ * The experience timeline: one trunk with a dot per chapter (work, own
+ * products, training, education), newest first. Current chapters get a
+ * filled dot; details are a plain list under each one.
  */
 export function Experience() {
   return (
     <Section id={SECTION_IDS.experience} copy={SECTION_COPY.experience}>
-      <ol className={styles.tree}>
+      <ol className={styles.timeline}>
         {TIMELINE.map((node) => (
           <Node key={`${node.org}-${node.title}`} node={node} />
         ))}

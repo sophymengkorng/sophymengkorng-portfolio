@@ -79,40 +79,6 @@ img {
   white-space: nowrap;
 }
 
-/* The serif italic used for one emphasised phrase per heading. */
-.serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-/*
- * Reveal: a short fade-up tied to the element entering the viewport, done by
- * the browser's scroll-driven animations — no JavaScript. Browsers without
- * support (and anyone with reduced motion) simply see the content.
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-  }
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* Theme switch: a quick cross-fade (see `modules/theme/dom.ts`). */
 ::view-transition-old(root),
 ::view-transition-new(root) {

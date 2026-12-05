@@ -24,79 +24,60 @@ function Logo({ name, className }: { name: string; className?: string }) {
   );
 }
 
-/** Three dots, `dots` of them filled. The label is always there for screen readers. */
-function Meter({ level, showLabel = false }: { level: SkillLevel; showLabel?: boolean }) {
-  const { label, dots } = SKILL_LEVELS[level];
+const LEVELS = Object.keys(SKILL_LEVELS) as SkillLevel[];
+const CORE_NAMES = new Set(CORE_SKILLS.map((skill) => skill.name));
 
-  return (
-    <span className={styles.meter} data-level={level} title={label}>
-      <span className={styles.dots} aria-hidden="true">
-        {[1, 2, 3].map((dot) => (
-          <span key={dot} className={styles.dot} data-on={dot <= dots || undefined} />
-        ))}
-      </span>
-      <span className={showLabel ? styles.meterLabel : "sr-only"}>{label}</span>
-    </span>
-  );
-}
+/** Everything in the toolbox that isn't a core skill, grouped by level. */
+const OTHER_BY_LEVEL = LEVELS.map((level) => ({
+  level,
+  items: SKILL_GROUPS.flatMap((group) => group.items).filter(
+    (item) => item.level === level && !CORE_NAMES.has(item.name),
+  ),
+})).filter((row) => row.items.length > 0);
 
 /**
- * Core technologies first, each with how it is used — that is what a reader
- * hiring for a role wants to know. Then the wider toolbox and ways of working.
+ * Core technologies first, each with its level and how it is used — that is
+ * what a reader hiring for a role wants to know. Then the rest of the toolbox
+ * by level, and the ways of working as one line. Nothing is listed twice.
  */
 export function Skills() {
   return (
     <Section id={SECTION_IDS.skills} copy={SECTION_COPY.skills}>
       <ul className={styles.core}>
         {CORE_SKILLS.map((skill) => (
-          <li key={skill.name} className={styles.coreItem} data-reveal>
-            <div className={styles.coreTop}>
-              <span className={styles.tile}>
-                <Logo name={skill.name} />
+          <li key={skill.name} className={styles.coreItem}>
+            <p className={styles.coreTop}>
+              <Logo name={skill.name} className={styles.coreLogo} />
+              <span className={styles.coreName}>{skill.name}</span>
+              <span className={styles.level} data-level={skill.level}>
+                {SKILL_LEVELS[skill.level].label}
               </span>
-              <Meter level={skill.level} showLabel />
-            </div>
-            <h3 className={styles.coreName}>{skill.name}</h3>
+            </p>
             <p className={styles.usage}>{skill.usage}</p>
           </li>
         ))}
       </ul>
 
-      <div className={styles.toolbox} data-reveal>
-        <ul className={styles.legend} aria-label="Skill levels">
-          {(Object.keys(SKILL_LEVELS) as SkillLevel[]).map((level) => (
-            <li key={level}>
-              <Meter level={level} showLabel />
-            </li>
-          ))}
-        </ul>
-        <dl className={styles.groups}>
-          {SKILL_GROUPS.map((group) => (
-            <div key={group.heading} className={styles.group}>
-              <dt className={styles.groupName}>{group.heading}</dt>
-              <dd className={styles.chips}>
-                {group.items.map((item) => (
-                  <span key={item.name} className={styles.chip}>
-                    <Logo name={item.name} className={styles.chipLogo} />
-                    {item.name}
-                    <Meter level={item.level} />
-                  </span>
-                ))}
-              </dd>
-            </div>
-          ))}
-          <div className={styles.group}>
-            <dt className={styles.groupName}>Practices</dt>
+      <h3 className={styles.subheading}>Also in the toolbox</h3>
+      <dl className={styles.groups}>
+        {OTHER_BY_LEVEL.map((row) => (
+          <div key={row.level} className={styles.group}>
+            <dt className={styles.groupName}>{SKILL_LEVELS[row.level].label}</dt>
             <dd className={styles.chips}>
-              {PRACTICES.map((practice) => (
-                <span key={practice} className={`${styles.chip} ${styles.plain}`}>
-                  {practice}
+              {row.items.map((item) => (
+                <span key={item.name} className={styles.chip}>
+                  <Logo name={item.name} className={styles.chipLogo} />
+                  {item.name}
                 </span>
               ))}
             </dd>
           </div>
-        </dl>
-      </div>
+        ))}
+        <div className={styles.group}>
+          <dt className={styles.groupName}>Practices</dt>
+          <dd className={styles.practices}>{PRACTICES.join(" · ")}</dd>
+        </div>
+      </dl>
     </Section>
   );
 }

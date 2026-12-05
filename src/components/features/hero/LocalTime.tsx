@@ -9,7 +9,7 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * The current time in `zone`, e.g. "16:42 local · UTC+7". The server can't know
+ * The current time in `zone`, e.g. "16:42 (UTC+7)". The server can't know
  * the time a visitor sees, so it renders just the offset and the real clock
  * takes over after hydration.
  */
@@ -25,7 +25,7 @@ export function LocalTime({ zone, offset }: { zone: string; offset: string }) {
 
   return (
     <span>
-      {time ? `${time} local` : "Local time"} · {offset}
+      {time ? `${time} (${offset})` : offset}
     </span>
   );
 }
