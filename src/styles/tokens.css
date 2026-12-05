@@ -3,9 +3,9 @@
  * <html> (set before first paint by the boot script in the layout).
  *
  * The system is deliberately quiet: warm neutrals, one teal accent used
- * sparingly (links, the availability dot, focus rings), hairline borders and
- * soft shadows. Type does the work — Geist for everything you read, Instrument
- * Serif italic for a single emphasised phrase per heading.
+ * sparingly (links, the current-role dot, focus rings), hairline borders and
+ * almost no shadow. Type does the work: Geist for everything, Geist Mono only
+ * for small data such as dates. Every text colour passes WCAG AA on --bg.
  */
 :root,
 :root[data-theme="light"] {
@@ -19,8 +19,8 @@
 
   --ink: #141417;
   --ink-soft: #3a3a41;
-  --ink-mute: #66666f;
-  --ink-faint: #9b9ba3;
+  --ink-mute: #5c5c65;
+  --ink-faint: #74747d;
 
   --accent: #0e7a6c;
   --accent-strong: #0a5f54;
@@ -44,8 +44,8 @@
 
   --ink: #ededee;
   --ink-soft: #c5c6ca;
-  --ink-mute: #8d8f96;
-  --ink-faint: #5f626a;
+  --ink-mute: #a0a2a8;
+  --ink-faint: #868991;
 
   --accent: #4fd1b5;
   --accent-strong: #7ddfc9;
@@ -63,7 +63,7 @@
   --gutter: clamp(20px, 5vw, 40px);
   --content-max: 1120px;
   --container: min(100% - 2 * var(--gutter), var(--content-max));
-  --section-pad: clamp(72px, 11vw, 128px);
+  --section-pad: clamp(56px, 8vw, 96px);
   --nav-height: 64px;
   --radius-sm: 8px;
   --radius: 14px;
@@ -74,8 +74,8 @@
   --dur: 180ms;
 
   /* Fluid type scale */
-  --fs-display: clamp(2.6rem, 5.6vw, 4.5rem);
-  --fs-h2: clamp(1.9rem, 3.4vw, 2.75rem);
+  --fs-display: clamp(2.4rem, 4.6vw, 3.75rem);
+  --fs-h2: 1.125rem;
   --fs-h3: clamp(1.1rem, 0.4vw + 1rem, 1.25rem);
   --fs-lead: clamp(1.08rem, 0.5vw + 0.95rem, 1.3rem);
   --fs-body: clamp(0.97rem, 0.15vw + 0.93rem, 1.05rem);
@@ -83,6 +83,5 @@
   --fs-xs: 0.78rem;
 
   --font-body: var(--font-geist), system-ui, sans-serif;
-  --font-serif: var(--font-serif-display), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }

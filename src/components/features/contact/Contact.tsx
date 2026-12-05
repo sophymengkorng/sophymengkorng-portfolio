@@ -1,5 +1,4 @@
-import { Button } from "@/components/ui/Button";
-import { ArrowUpRightIcon, MailIcon } from "@/components/ui/Icons";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import { Section } from "@/components/ui/Section";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { SECTION_IDS } from "@/modules/portfolio/constants";
@@ -7,27 +6,17 @@ import { CONTACT_COPY, DISCORD, EMAIL, SECTION_COPY, SOCIAL_LINKS } from "@/modu
 import { CopyEmail } from "./CopyEmail";
 import styles from "./Contact.module.css";
 
-/** Email first — that is the call to action — then the other places to find me. */
+/** Email first (the address is the call to action), then the other places to find me. */
 export function Contact() {
   return (
     <Section id={SECTION_IDS.contact} copy={SECTION_COPY.contact}>
-      <div className={styles.panel} data-reveal>
+      <div className={styles.panel}>
         <div className={styles.primary}>
           <p className={styles.lead}>{CONTACT_COPY.lead}</p>
           <a className={styles.email} href={EMAIL.href}>
             {EMAIL.handle}
           </a>
-          <div className={styles.actions}>
-            <Button href={EMAIL.href} variant="solid">
-              <MailIcon />
-              {CONTACT_COPY.primaryCta}
-            </Button>
-            <CopyEmail
-              email={EMAIL.handle}
-              label={CONTACT_COPY.copyLabel}
-              copiedLabel={CONTACT_COPY.copiedLabel}
-            />
-          </div>
+          <CopyEmail email={EMAIL.handle} label={CONTACT_COPY.copyLabel} copiedLabel={CONTACT_COPY.copiedLabel} />
         </div>
 
         <ul className={styles.links} aria-label="Elsewhere">

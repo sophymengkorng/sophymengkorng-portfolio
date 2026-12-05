@@ -1,25 +1,11 @@
 .hero {
-  position: relative;
-  padding-block: clamp(56px, 9vw, 112px) clamp(72px, 10vw, 120px);
-  overflow: hidden;
-}
-
-/* A faint dot grid that fades out toward the edges — texture, not decoration. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 70% 60% at 30% 30%, #000 10%, transparent 75%);
-  opacity: 0.55;
+  padding-block: clamp(48px, 8vw, 104px) clamp(56px, 8vw, 96px);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
-  gap: clamp(40px, 6vw, 80px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: clamp(40px, 6vw, 88px);
   align-items: center;
 }
 
@@ -28,22 +14,11 @@
   justify-items: start;
 }
 
-/* A plain line, not a badge: a short rule, the label in the accent, the rest muted. */
+/* A plain sentence, no badge: "Available" in the accent, the rest muted. */
 .status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   font-size: var(--fs-small);
   color: var(--ink-mute);
-}
-
-.status::before {
-  content: "";
-  width: 24px;
-  height: 1px;
-  margin-right: 6px;
-  background: var(--accent);
 }
 
 .status strong {
@@ -54,38 +29,31 @@
 .name {
   font-size: var(--fs-display);
   font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
 }
 
 .role {
-  margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-small);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent);
+  margin-top: 10px;
+  font-size: clamp(1.1rem, 0.6vw + 0.95rem, 1.3rem);
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 
 .headline {
-  margin-top: 28px;
-  max-width: 34ch;
-  font-size: clamp(1.35rem, 1.4vw + 1rem, 1.85rem);
+  margin-top: 24px;
+  max-width: 38ch;
+  font-size: clamp(1.15rem, 0.8vw + 0.95rem, 1.45rem);
   font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
   color: var(--ink);
   text-wrap: pretty;
 }
 
-.headline :global(.serif) {
-  font-size: 1.1em;
-  color: var(--accent);
-}
-
 .intro {
-  margin-top: 18px;
-  max-width: 56ch;
+  margin-top: 14px;
+  max-width: 58ch;
   color: var(--ink-mute);
   text-wrap: pretty;
 }
@@ -95,7 +63,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: 36px;
+  margin-top: 32px;
 }
 
 .profiles {
@@ -127,59 +95,39 @@
   height: 19px;
 }
 
-/* Profile card: a tinted cover band with a fine grid, the photo set into it,
-   a 2x2 fact grid, and a footer with the local time. */
+/* Profile card: photo and name, then label/value rows. No cover art, no shadow. */
 .card {
   justify-self: end;
   width: 100%;
-  max-width: 380px;
-  overflow: hidden;
+  padding: 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
 }
 
-.cover {
-  position: relative;
-  height: 104px;
-  border-bottom: 1px solid var(--line);
-  background:
-    linear-gradient(to right, color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
-    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
-    linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface-2) 70%);
-}
-
-.coverTag {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-}
-
-/* Positioned so the photo paints over the cover band it overlaps. */
 .cardHead {
-  position: relative;
-  z-index: 1;
-  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .photo {
-  width: 136px;
-  height: 136px;
-  margin-top: -68px;
+  flex: none;
+  width: 72px;
+  height: 72px;
   overflow: hidden;
-  border-radius: 18px;
-  border: 4px solid var(--surface);
+  border-radius: 14px;
   background: var(--surface-2);
-  box-shadow: var(--shadow-md);
+}
+
+.cardName {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cardHandle {
+  font-size: var(--fs-small);
+  color: var(--ink-mute);
 }
 
 .photo img {
@@ -188,74 +136,27 @@
   object-fit: cover;
 }
 
-.cardName {
-  margin-top: 16px;
-  font-size: 1.3rem;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-}
-
-.cardRole {
-  margin-top: 2px;
-  font-size: var(--fs-small);
-  color: var(--ink-mute);
-}
-
 .facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 20px 24px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
+  margin-top: 20px;
 }
 
 .fact {
   display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 12px 14px;
-}
-
-.fact:nth-child(odd) {
-  border-right: 1px solid var(--line);
-}
-
-.fact:nth-child(n + 3) {
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 10px;
   border-top: 1px solid var(--line);
+  font-size: var(--fs-small);
+  line-height: 1.45;
 }
 
 .fact dt {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-faint);
 }
 
 .fact dd {
-  font-size: var(--fs-small);
   font-weight: 500;
-  line-height: 1.4;
   color: var(--ink);
-}
-
-.cardFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 20px;
-  padding: 14px 24px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--ink-mute);
-}
-
-.footHandle {
-  color: var(--ink-faint);
 }
 
 @media (max-width: 900px) {
@@ -265,7 +166,7 @@
 
   .card {
     justify-self: start;
-    max-width: 520px;
+    max-width: 440px;
   }
 }
 

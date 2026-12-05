@@ -37,7 +37,7 @@ The order is whatever order was arranged in the console.
 | `href` (the card's link) | `liveUrl`, falling back to `repoUrl` |
 | `repoHref` (separate "Source" button) | `repoUrl`, only when the card already links to the live site |
 | `hrefLink` | `"live"` or `"repo"`, which link the card is (used for click counting) |
-| `coverUrl` | screenshot; `null` shows a numbered stone tile instead |
+| `coverUrl` | screenshot; `null` shows a plain tile with the first letter of the name |
 | `featured` | `isFeatured === true` |
 
 Every URL is re-checked with `httpUrl()`: anything that isn't `http(s)` is

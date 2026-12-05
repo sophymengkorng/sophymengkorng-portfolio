@@ -21,15 +21,9 @@ export interface Project {
   readonly featured: boolean;
 }
 
-/** The eyebrow and heading that open each section. */
+/** The heading that opens each section: a plain label, set beside the content. */
 export interface SectionCopy {
-  /** Short label above the heading, e.g. "About". */
-  readonly eyebrow: string;
   readonly title: string;
-  /** A phrase inside `title` set in the serif italic. Must appear in `title`. */
-  readonly accent?: string;
-  /** Optional one-line lead under the heading. */
-  readonly lead?: string;
 }
 
 /** A small label/value pair, e.g. "Based in" → "Cambodia". */

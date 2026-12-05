@@ -1,118 +1,60 @@
+/* Core skills: two columns of plain rows separated by hairlines, no cards. */
 .core {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
   list-style: none;
+  border-top: 1px solid var(--line);
 }
 
 .coreItem {
   display: grid;
   align-content: start;
-  gap: 8px;
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  transition: border-color var(--dur) var(--ease-out);
-}
-
-.coreItem:hover {
-  border-color: var(--line-strong);
+  gap: 4px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
 }
 
 .coreTop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 10px;
 }
 
-.tile {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  color: var(--ink);
-  font-size: 20px;
+.coreLogo {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 
 .coreName {
-  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.level {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  color: var(--ink-faint);
+}
+
+.level[data-level="advanced"] {
+  color: var(--accent);
 }
 
 .usage {
   font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--ink-mute);
+  text-wrap: pretty;
 }
 
-/* Level meter: three dots, the filled ones in the accent. */
-.meter {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.dots {
-  display: inline-flex;
-  gap: 3px;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
-
-.dot[data-on] {
-  background: var(--accent);
-}
-
-.meterLabel {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--ink-mute);
-}
-
-.coreTop .meter {
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-
-.coreTop .meter[data-level="advanced"] {
-  background: var(--accent-soft);
-  border-color: transparent;
-}
-
-.coreTop .meter[data-level="advanced"] .meterLabel {
-  color: var(--accent);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px 20px;
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-  list-style: none;
-}
-
-.toolbox {
-  margin-top: 24px;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+.subheading {
+  margin-top: 48px;
+  margin-bottom: 4px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .groups {
@@ -121,81 +63,51 @@
 
 .group {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  padding-block: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.group:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.group:last-child {
-  padding-bottom: 0;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
 }
 
 .groupName {
-  padding-top: 6px;
   font-size: var(--fs-small);
-  font-weight: 500;
   color: var(--ink-faint);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 20px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 12px 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
+  gap: 7px;
   font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 
-.chip .meter {
-  margin-left: 2px;
-}
-
 .chipLogo {
+  flex: none;
   width: 15px;
   height: 15px;
-  color: var(--ink);
 }
 
-.plain {
-  padding-inline: 14px;
-}
-
-@media (max-width: 980px) {
-  .core {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.practices {
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  color: var(--ink-soft);
 }
 
 @media (max-width: 640px) {
-  .group {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .groupName {
-    padding-top: 0;
-  }
-}
-
-@media (max-width: 480px) {
   .core {
     grid-template-columns: 1fr;
+  }
+
+  .group {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

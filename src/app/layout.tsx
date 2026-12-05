@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { IDENTITY } from "@/modules/portfolio/content";
 import { buildJsonLd, HOME_TITLE, KEYWORDS, SEO_DESCRIPTION, serializeJsonLd } from "@/modules/seo/seo";
@@ -15,15 +15,6 @@ const geist = Geist({
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
-  display: "swap",
-});
-
-/** One emphasised phrase per heading, in italic. */
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: "italic",
-  variable: "--font-serif-display",
   display: "swap",
 });
 
@@ -86,7 +77,7 @@ export default function RootLayout({
     // attribute legitimately differs from the server's HTML.
     <html
       lang="en"
-      className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

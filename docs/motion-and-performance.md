@@ -16,25 +16,23 @@ professional: motion confirms an action or eases content in, and that's all.
 5. **No scroll listeners.** Scroll-linked behaviour uses
    `IntersectionObserver` (`ScrollSpy`) or CSS scroll-driven animations.
 6. **Reduced motion wins**: `globals.css` turns every animation and transition
-   off under `prefers-reduced-motion: reduce`, and the reveal below doesn't
-   even start.
-7. **Nothing may start hidden in a way JS has to undo.** Content is visible
-   without JS and in browsers that don't support the reveal.
+   off under `prefers-reduced-motion: reduce`.
+7. **Nothing starts hidden.** There are no scroll-in reveals; content is
+   simply there, with or without JS.
 
 ## What moves
 
 | Where | What | How |
 |---|---|---|
-| `[data-reveal]` (section headers, cards, timeline entries) | fades up 14px as it enters the viewport | CSS `animation-timeline: view()`, inside `@supports` and `prefers-reduced-motion: no-preference`; no JS. Browsers without scroll-driven animations show the content as is |
-| Project cards | lift 2px + shadow on hover; screenshot scales 2% | CSS transitions |
+| Project cards | border darkens on hover; screenshot scales 2% | CSS transitions |
 | Arrows on links | nudge up-right on hover | CSS transitions |
 | Theme switch | 220 ms cross-fade | View Transitions API, instant without it |
 
-## Adding a reveal
+## Removed on 2026-12-05 (style cleanup)
 
-Put `data-reveal` on the element. That's it. Don't put it on something
-`hidden` toggles on and off rapidly, and don't nest reveals (the inner one
-runs on its own timeline and looks jittery).
+The scroll-in fade-up on sections and cards (`data-reveal`) and the project
+cards' hover lift and shadow. Content fading in as you scroll made the page
+feel templated and slowed down skimming.
 
 ## Removed on 2026-12-05 (professional redesign)
 

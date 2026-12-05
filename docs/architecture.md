@@ -103,14 +103,19 @@ because it hijacked the wheel and ran every frame (see the [changelog](./changel
 - **CSS Modules**, one per component; globals only in `styles/globals.css`.
 - **Tokens** (`styles/tokens.css`): two palettes, light and dark, switched by
   `data-theme` on `<html>`. Warm neutrals, one teal accent (`--accent`) used
-  sparingly, hairline borders, soft shadows, 14px card radius. `--container`
-  is the one content width (`min(100% - 2 * gutter, 1120px)`).
-- **Type**: Geist for everything you read, Geist Mono for small labels
-  (eyebrows, periods, hosts), and Instrument Serif *italic* for one emphasised
-  phrase per heading (`SECTION_COPY[...].accent`, the hero headline). Loaded
-  with `next/font/google`, so they are self-hosted at build time.
-- **Breakpoints**: 900px (hero stacks), 860px (nav links hide), 980/600px
-  (card grids), 720px (timeline rail stacks).
+  sparingly, hairline borders, almost no shadow, 14px card radius. Every text
+  colour passes WCAG AA contrast on the page background. `--container` is
+  the one content width (`min(100% - 2 * gutter, 1120px)`).
+- **Section frame** (`ui/Section`): from 900px up, each section is a two-column
+  grid: a plain `<h2>` label in a 180px column (sticky while you scroll that
+  section) and the content beside it. A hairline on the content measure
+  separates sections. Below 900px the label sits above the content.
+- **Type**: Geist for everything, at a few sizes; Geist Mono is loaded but
+  only used sparingly. No display serif, no uppercase eyebrow labels. Loaded
+  with `next/font/google`, so fonts are self-hosted at build time.
+- **Breakpoints**: 900px (hero and section frame stack), 860px (nav links
+  hide, contact stacks), 800/600px (project cards), 640px (two-column lists
+  and the timeline's date column stack).
 - `html` has `scroll-padding-top` equal to the nav height, so in-page jumps
   land below the sticky bar.
 

@@ -5,32 +5,33 @@ listed under [Client islands](#client-islands).
 
 ## Sections, top to bottom
 
+Every section after the hero uses the same frame (`ui/Section`): a plain
+label on the left, content on the right (see [Architecture → Styling](./architecture.md#styling)).
+
 1. **Hero** (`features/hero/Hero.tsx`): availability line, name as the `<h1>`,
-   role, a one-line statement with a serif-italic phrase, intro, and the calls
-   to action (Email me, View projects, GitHub, LinkedIn). On the right a
-   profile card: a teal-tinted cover band with a fine grid and the handle, the
-   photo set into the band's edge, name and role, a 2x2 grid of `HERO_FACTS`,
-   and a footer with your live local time (`LocalTime`) and handle. Under 900px the
-   card drops below the copy. A faint dot grid sits behind the hero, masked so
-   it fades out; it's a static background, not an animation.
-2. **About** (`features/about`): the narrative paragraphs, then four
-   "What I bring" cards.
-3. **Experience** (`features/experience`): a **tree**. One trunk runs down
-   the left with a dot per chapter — work, own products, training, education —
-   newest first; current chapters have a filled teal dot. The period sits left
-   of the trunk (inline above the title on phones). Each node's details hang
-   off it with elbow connectors, and a sub-project (e.g. the Laravel Blog API)
-   branches again. Spoken languages close the section.
-4. **Skills** (`features/skills`): eight core-technology cards, each with a
-   logo, a level badge (Advanced / Proficient / Intermediate) and how it is
-   used; then a toolbox panel with a level legend, logo chips per group (each
-   with a three-dot level meter; the label is in a tooltip and read out to
-   screen readers) and a "Practices" row.
+   role, a one-sentence statement, intro, and the calls to action (Email me,
+   View projects, GitHub, LinkedIn). On the right a plain profile card: the
+   photo with name and handle, then label/value rows from `HERO_FACTS` and a
+   "Local time" row (`LocalTime`). Under 900px the card drops below the copy.
+2. **About** (`features/about`): the narrative paragraphs, then "What I
+   bring" as a two-column list separated by hairlines.
+3. **Experience** (`features/experience`): a timeline. One trunk runs down
+   the left of the entries with a dot per chapter (work, own products,
+   training, education), newest first; current chapters have a filled teal
+   dot. Dates sit in their own column (above the title on phones). Details
+   are a plain bulleted list; a sub-project (e.g. the Laravel Blog API) nests
+   one level with hollow bullets. Spoken languages close the section.
+4. **Skills** (`features/skills`): the eight core technologies as a
+   two-column list, each with a logo, its level as a word (Advanced in the
+   accent) and how it is used. Then "Also in the toolbox": every other item
+   from `SKILL_GROUPS`, grouped by level, and the practices as one line.
+   Nothing is listed twice.
 5. **Projects** (`features/projects`): from the console. Featured projects are
-   wide two-column spotlights; the rest are cards in a 3/2/1-column grid. See
-   [Projects & console API](./projects-and-console-api.md).
-6. **Contact** (`features/contact`): lead text, the email address large, Email
-   me and Copy email buttons, and a list of profiles.
+   wide two-column spotlights; the rest are cards in a 2/1-column grid. The
+   stack filter only appears when there are at least two stacks to pick
+   from. See [Projects & console API](./projects-and-console-api.md).
+6. **Contact** (`features/contact`): lead text, the email address large (it
+   is the mailto link), a Copy email button, and a list of profiles.
 
 ## Navbar
 

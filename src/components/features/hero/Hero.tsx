@@ -26,11 +26,7 @@ export function Hero() {
           </h1>
           <p className={styles.role}>{IDENTITY.role}</p>
 
-          <p className={styles.headline}>
-            {IDENTITY.headline.before}
-            <span className="serif">{IDENTITY.headline.emphasis}</span>
-            {IDENTITY.headline.after}
-          </p>
+          <p className={styles.headline}>{IDENTITY.headline}</p>
           <p className={styles.intro}>{IDENTITY.intro}</p>
 
           <div className={styles.actions}>
@@ -56,25 +52,23 @@ export function Hero() {
         </div>
 
         <aside className={styles.card} aria-label="Profile summary">
-          <div className={styles.cover} aria-hidden="true">
-            <span className={styles.coverTag}>{IDENTITY.handle}</span>
-          </div>
-
           <div className={styles.cardHead}>
             <div className={styles.photo}>
               <Image
                 src={portrait}
                 alt={IDENTITY.photoAlt}
-                width={136}
-                height={136}
-                sizes="136px"
+                width={72}
+                height={72}
+                sizes="72px"
                 quality={90}
                 placeholder="blur"
                 preload
               />
             </div>
-            <p className={styles.cardName}>{IDENTITY.name}</p>
-            <p className={styles.cardRole}>{IDENTITY.role}</p>
+            <div>
+              <p className={styles.cardName}>{IDENTITY.name}</p>
+              <p className={styles.cardHandle}>@{IDENTITY.handle}</p>
+            </div>
           </div>
 
           <dl className={styles.facts}>
@@ -84,12 +78,13 @@ export function Hero() {
                 <dd>{fact.value}</dd>
               </div>
             ))}
+            <div className={styles.fact}>
+              <dt>Local time</dt>
+              <dd>
+                <LocalTime zone={LOCAL_TIME.zone} offset={LOCAL_TIME.offset} />
+              </dd>
+            </div>
           </dl>
-
-          <div className={styles.cardFoot}>
-            <LocalTime zone={LOCAL_TIME.zone} offset={LOCAL_TIME.offset} />
-            <span className={styles.footHandle}>@{IDENTITY.handle}</span>
-          </div>
         </aside>
       </Container>
     </section>
