@@ -6,7 +6,8 @@
  * rules, and one signal colour (a red-orange, like a pen mark on a drawing)
  * kept for the few things that should catch the eye: links, the current-role
  * dot, the active nav tab, focus rings. No gradients, no glow, no glass.
- * Every text colour passes WCAG AA on --bg and --surface-2.
+ * The grain is light mode only. Every text colour passes WCAG AA on --bg
+ * and --surface-2.
  */
 :root,
 :root[data-theme="light"] {
@@ -41,19 +42,22 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0e0e0d;
-  --surface: #151513;
-  --surface-2: #1c1c1a;
-  --line: #262624;
-  --line-strong: #36352f;
+  /* Soft charcoal, not near-black: pure black under bright text glares and
+     tires the eyes. Text is a touch dimmer than white for the same reason
+     (13.8:1 on --bg, still far above AA). */
+  --bg: #171716;
+  --surface: #1d1d1b;
+  --surface-2: #242422;
+  --line: #2e2d2a;
+  --line-strong: #3d3c37;
 
-  --ink: #ecebe6;
-  --ink-soft: #c6c4bc;
+  --ink: #e4e2db;
+  --ink-soft: #c3c1b9;
   --ink-mute: #a3a199;
-  --ink-faint: #8a887f;
+  --ink-faint: #8f8d85;
 
-  --accent: #ff7a45;
-  --accent-strong: #ffa37a;
+  --accent: #f0814f;
+  --accent-strong: #f7a27c;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --accent-contrast: #1a0a03;
   --ok: #4ade80;
@@ -62,8 +66,9 @@
   --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
   --nav-bg: var(--bg);
 
-  /* The same noise in light specks, read as film grain on the dark page. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.4 0 0 0 -0.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* No grain at night: light specks on a dark page read as flickering
+     static and strain the eyes. The dark page stays flat. */
+  --grain: none;
 }
 
 :root {

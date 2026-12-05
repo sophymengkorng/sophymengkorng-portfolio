@@ -5,6 +5,17 @@ every change that lands on `master`.
 
 ## Unreleased (2026-12-05)
 
+### Fixed: dark mode was hard on the eyes
+- **Why:** Somonor found the dark background painful to look at. Two
+  causes: the grain showed as bright flickering static on near-black, and
+  near-white text on `#0e0e0d` (16:1) glared.
+- **What:** dark mode has no grain any more (`--grain: none`; light mode
+  keeps it). The page is a soft charcoal (`#171716`, surfaces and rules
+  lifted to match), text is slightly dimmer (`#e4e2db`, 13.8:1), and the
+  accent is a calmer `#f0814f`. Every text colour still passes WCAG AA on
+  `--bg` and `--surface-2`; the Hire me button is 7.3:1. The browser's
+  dark `theme-color` follows.
+
 ### Added: Bluesky in Contact
 - **What:** a Bluesky row (`@cachewraith.bsky.social`) after X, linking to
   https://bsky.app/profile/cachewraith.bsky.social in a new tab. Added to

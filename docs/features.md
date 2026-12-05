@@ -53,7 +53,7 @@ accent square, the name and, from 1080px, the role after a hairline. Section
 links fill the bar's height; the active one (`aria-current`) gets a 2px
 accent tab sitting on the bar's bottom rule. Then the theme toggle and the
 **Hire me** button, which jumps to Contact. It is the only accent-filled
-button on the page (white on `#b5390a` light, near-black on `#ff7a45` dark,
+button on the page (white on `#b5390a` light, near-black on `#f0814f` dark,
 both AA), with an arrow that slides 3px right on hover; hover darkens
 (light) or lightens (dark) the fill to `--accent-strong`. The header's
 buttons are 40px tall.
