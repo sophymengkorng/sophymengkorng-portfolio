@@ -15,8 +15,9 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
-  background: var(--bg);
+  background: var(--grain) var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--fs-body);
@@ -24,6 +25,26 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/*
+ * The page rails: two hairlines that frame the content measure from top to
+ * bottom, like the margins of a drawing sheet. Section rules reach out to
+ * them (see `--rail-inset`). They sit above the sticky nav so the frame runs
+ * unbroken, and never take a click. Wide screens only.
+ */
+@media (min-width: 900px) {
+  body::after {
+    content: "";
+    position: fixed;
+    inset-block: 0;
+    left: 50%;
+    z-index: 55;
+    width: calc(var(--container) + 2 * var(--rail-inset));
+    border-inline: 1px solid var(--line);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
 }
 
 h1,
@@ -105,7 +126,7 @@ img {
   left: 12px;
   z-index: 100;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--bg);
   font-size: var(--fs-small);

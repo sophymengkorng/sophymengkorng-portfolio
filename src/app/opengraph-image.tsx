@@ -26,7 +26,7 @@ export default async function OpengraphImage() {
           alignItems: "center",
           gap: 64,
           padding: "80px 88px",
-          background: "#fafaf8",
+          background: "#f6f5f1",
           color: "#141417",
           fontFamily: "sans-serif",
         }}
@@ -39,7 +39,7 @@ export default async function OpengraphImage() {
           style={{ borderRadius: 36, border: "1px solid #e8e6e1", objectFit: "cover" }}
         />
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 26, color: "#0e7a6c", letterSpacing: 2, textTransform: "uppercase" }}>
+          <div style={{ display: "flex", fontSize: 26, color: "#b5390a", letterSpacing: 2, textTransform: "uppercase" }}>
             {IDENTITY.role}
           </div>
           <div style={{ display: "flex", fontSize: 92, fontWeight: 700, letterSpacing: -3, marginTop: 18 }}>

@@ -18,15 +18,17 @@ import { ProjectClickTracker } from "./ProjectClickTracker";
 import { ProjectFilter } from "./ProjectFilter";
 import styles from "./Projects.module.css";
 
-type Variant = "spotlight" | "compact";
+type Variant = "spotlight" | "row";
 
 const GITHUB = SOCIAL_LINKS.find((link) => link.label === "GitHub");
 
 /**
  * The projects, as published in the console (`getProjects`), in the order
- * arranged there. Featured ones lead as wide spotlights; the rest fill a grid.
- * With enough projects a stack filter appears above them, and the grid folds
- * after `COLLAPSED_COUNT` behind a "Show all" button.
+ * arranged there. Featured ones lead as framed plates (screenshot beside the
+ * details); the rest form a ruled index, one row per project, like the
+ * register of a drawing set. With enough projects a stack filter appears
+ * above them, and the index folds after `COLLAPSED_COUNT` behind a "Show all"
+ * button.
  *
  * Everything is server-rendered and complete without JS: every card shows and
  * the toolbar stays `hidden`. `ProjectFilter` adds the filter and the fold
@@ -95,7 +97,7 @@ export async function Projects() {
           )}
 
           {grid.length > 0 && (
-            <ol className={styles.grid}>
+            <ol className={styles.index}>
               {grid.map((project, position) => (
                 <li
                   key={project.slug}
@@ -103,7 +105,7 @@ export async function Projects() {
                   data-tags={tagsAttribute(project)}
                   data-extra={position >= COLLAPSED_COUNT || undefined}
                 >
-                  <ProjectCard project={project} variant="compact" />
+                  <ProjectCard project={project} variant="row" />
                 </li>
               ))}
             </ol>
@@ -140,46 +142,39 @@ function hostOf(href: string | null): string | null {
 }
 
 /**
- * One project. The name is the card's link and stretches over the whole card,
- * so the card is one click target and one tab stop; a repo link, when the card
- * already points at the live site, is layered above that stretch — a second
- * anchor can't nest inside the first. Hover is CSS only.
+ * One project: a framed plate (`spotlight`) or a ruled index row (`row`).
+ * The name is the link and stretches over the whole entry, so it is one click
+ * target and one tab stop; a repo link, when the entry already points at the
+ * live site, is layered above that stretch, since a second anchor can't nest
+ * inside the first. The stack is plain text, not pills. Hover is CSS only.
  */
 function ProjectCard({ project, variant }: { project: Project; variant: Variant }) {
   const linked = project.href !== null;
   const host = hostOf(project.href);
   const spotlight = variant === "spotlight";
   const tags = spotlight ? project.stack : project.stack.slice(0, CARD_MAX_TAGS);
-  const hiddenTags = project.stack.length - tags.length;
+  const hiddenTags = project.stack.slice(tags.length);
 
   return (
     <article
-      className={`${styles.card} ${styles[variant]}`}
+      className={`${styles.entry} ${styles[variant]}`}
       data-linked={linked || undefined}
       data-project-slug={project.slug}
     >
-      <div className={styles.media} aria-hidden="true">
-        {project.coverUrl ? (
+      {/* No cover: diagonal hatching, the drawing-sheet sign for "no image here". */}
+      <div className={`${styles.media} ${project.coverUrl ? "" : styles.hatch}`} aria-hidden="true">
+        {project.coverUrl && (
           <Image
             src={project.coverUrl}
             alt=""
             fill
-            sizes={
-              spotlight
-                ? "(max-width: 800px) 100vw, 500px"
-                : "(max-width: 600px) 100vw, 440px"
-            }
+            sizes={spotlight ? "(max-width: 800px) 100vw, 520px" : "(max-width: 600px) 96px, 152px"}
           />
-        ) : (
-          <span className={styles.placeholder}>{project.name.slice(0, 1)}</span>
         )}
       </div>
 
       <div className={styles.body}>
-        <div className={styles.meta}>
-          {project.featured && <span className={styles.badge}>Featured</span>}
-          {host && <span className={styles.host}>{host}</span>}
-        </div>
+        {spotlight && <p className={styles.badge}>Featured</p>}
         <h3 className={styles.name}>
           {linked ? (
             <a
@@ -190,43 +185,46 @@ function ProjectCard({ project, variant }: { project: Project; variant: Variant 
               rel="noopener noreferrer"
             >
               {project.name}
-              <ArrowUpRightIcon className={styles.arrow} />
+              {spotlight && <ArrowUpRightIcon className={styles.arrow} />}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : (
             project.name
           )}
         </h3>
+        {host && <p className={styles.host}>{host}</p>}
         {project.description && <p className={styles.description}>{project.description}</p>}
-        {project.stack.length > 0 && (
-          <p className={styles.stack}>
-            <span className="sr-only">Built with: </span>
-            {tags.map((tech) => (
-              <span key={tech} className={styles.tag}>
-                {tech}
-              </span>
-            ))}
-            {hiddenTags > 0 && (
-              <span className={styles.tag} title={project.stack.slice(tags.length).join(", ")}>
-                <span aria-hidden="true">+{hiddenTags}</span>
-                <span className="sr-only">{project.stack.slice(tags.length).join(", ")}</span>
-              </span>
+        {(project.stack.length > 0 || project.repoHref) && (
+          <div className={styles.foot}>
+            {project.stack.length > 0 && (
+              <p className={styles.stack}>
+                <span className="sr-only">Built with: </span>
+                {tags.join(" · ")}
+                {hiddenTags.length > 0 && (
+                  <span title={hiddenTags.join(", ")}>
+                    <span aria-hidden="true"> · +{hiddenTags.length}</span>
+                    <span className="sr-only">, {hiddenTags.join(", ")}</span>
+                  </span>
+                )}
+              </p>
             )}
-          </p>
-        )}
-        {project.repoHref && (
-          <a
-            className={styles.source}
-            href={project.repoHref}
-            data-project-link="repo"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Source code
-            <span className="sr-only"> for {project.name} (opens in a new tab)</span>
-          </a>
+            {project.repoHref && (
+              <a
+                className={styles.source}
+                href={project.repoHref}
+                data-project-link="repo"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Source
+                <span className="sr-only"> code for {project.name} (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
         )}
       </div>
+
+      {linked && !spotlight && <ArrowUpRightIcon className={styles.arrow} />}
     </article>
   );
 }

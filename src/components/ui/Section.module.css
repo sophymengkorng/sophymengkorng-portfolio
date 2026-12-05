@@ -2,9 +2,18 @@
   padding-bottom: var(--section-pad);
 }
 
-/* A hairline above each section, on the content measure rather than edge to edge. */
+/* A hairline above each section. On wide screens it runs past the content
+   measure to meet the page rails, so every section reads as a ruled band. */
 .grid {
+  position: relative;
   padding-top: var(--section-pad);
+}
+
+.grid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: calc(-1 * var(--rail-inset));
   border-top: 1px solid var(--line);
 }
 
