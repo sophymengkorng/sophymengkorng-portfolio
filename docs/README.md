@@ -7,9 +7,9 @@ with **Getting started**, then read whichever page matches what you are doing.
 |---|---|
 | [Getting started](./getting-started.md) | install, run, build, and configure `.env` |
 | [Architecture](./architecture.md) | understand the folder layout and how a page is put together |
-| [Editing content](./content.md) | change text, skills, links, splashes, or section titles |
+| [Editing content](./content.md) | change your bio, experience, education, skills, links or section titles |
 | [Projects & console API](./projects-and-console-api.md) | understand where projects come from and how clicks are counted |
-| [Features](./features.md) | know how the Minecraft parts work: island, day/night, command bar, hotbar |
+| [Features](./features.md) | know how each section and interactive piece works |
 | [Motion & performance](./motion-and-performance.md) | add or change an animation without bringing the lag back |
 | [SEO & AI discoverability](./seo.md) | change titles, metadata, JSON-LD, robots, sitemap, `llms.txt` |
 | [Security](./security.md) | touch headers, CSP, external URLs, or env vars |

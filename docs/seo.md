@@ -13,20 +13,21 @@ generated, so a new skill or social link reaches every crawler without a second 
 | Output | Source | Notes |
 |---|---|---|
 | `<title>`, description, keywords | `app/layout.tsx` + `seo.ts` (`HOME_TITLE`, `SEO_DESCRIPTION`, `KEYWORDS`) | Title template: `%s \| Somonor Hong` |
-| Per-route titles | `SECTION_TITLES` in `seo.ts`, applied by `generateMetadata` in the page | `/about`, `/skills`, `/projects`, `/contact` |
+| Per-route titles | `SECTION_TITLES` in `seo.ts`, applied by `generateMetadata` in the page | `/about`, `/experience`, `/skills`, `/projects`, `/contact` |
 | Canonical | always `/` | the section routes are the same document, so they all point to `/` |
 | Open Graph / Twitter | `layout.tsx` | `og:type=profile` with first/last name and username |
-| Share image | `app/opengraph-image.tsx` | 1200x630 PNG, generated at build time, night palette |
-| Tab icon (favicon) | `app/icon.svg` ← `grassIconSvg()` in `modules/brand/favicon.ts` | the navbar's grass block as crisp 16-unit pixel art with a dark outline, so it reads on light and dark tab bars. **Don't edit the SVG by hand**: change `favicon.ts` and regenerate it (command in that file); `favicon.test.ts` fails if they drift |
-| Home-screen icon (iOS) | `app/apple-icon.tsx` | the same grass block as a 180x180 PNG, generated at build time (iOS doesn't take SVG icons) |
-| JSON-LD | `buildJsonLd()` → `<script type="application/ld+json">` in `layout.tsx` | `Person` + `WebSite` + `ProfilePage` graph; `alternateName` covers every spelling of the name; `sameAs` lists the social profiles; `knowsAbout` lists the skills |
+| Share image | `app/opengraph-image.tsx` | 1200x630 PNG, generated at build time: the portrait (`src/assets/somonor-hong.png`), name, role, core stack, employer |
+| Tab icon (favicon) | `app/icon.svg` | an "SH" monogram on a near-black rounded square, hand-written SVG |
+| Home-screen icon (iOS) | `app/apple-icon.tsx` | the same monogram as a 180x180 PNG, generated at build time (iOS doesn't take SVG icons) |
+| JSON-LD | `buildJsonLd()` → `<script type="application/ld+json">` in `layout.tsx` | `Person` + `WebSite` + `ProfilePage` graph; `alternateName` covers every spelling of the name; `sameAs` lists the social profiles plus `OTHER_PROFILES`; `knowsAbout` lists the skills and practices; `worksFor` names the employer (`EMPLOYER` in `seo.ts`); `alumniOf` the university; `knowsLanguage` the spoken languages; `address` includes Phnom Penh |
 | `/robots.txt` | `app/robots.ts` | allows everyone, and names the AI crawlers explicitly (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Google-Extended, Applebot-Extended) |
 | `/sitemap.xml` | `app/sitemap.ts` | only `/`: listing the section routes would hand crawlers duplicates |
-| `/llms.txt` | `app/llms.txt/route.ts` → `buildLlmsTxt()` | plain-text brief for AI: description, names, location, roles, skills, contact, pages |
+| `/llms.txt` | `app/llms.txt/route.ts` → `buildLlmsTxt()` | plain-text brief for AI: description, names, location, roles, current employer, experience, skills, contact, pages |
 | Search Console / Bing verification | env `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` | optional `<meta>` tokens |
 
 Visible on-page text matters more to answer engines than meta tags, which is
-why the About panel shows `based: Cambodia` and `status: Open to freelance`.
+why the hero's profile card shows where you're based, your current employer
+and what you're open to.
 
 ## The site URL
 

@@ -16,17 +16,14 @@ without anything looking wrong on screen.
 
 | File | Covers |
 |---|---|
-| `navigation.test.ts` | command normalising and resolving (`tp`, `cd`, `/`, themes, unknown), section routes ↔ paths |
+| `navigation.test.ts` | section routes ↔ paths, including `/experience` and inherited-key safety |
 | `projects.test.ts` | featured split, stack filter chips (counting, case, ordering, cap), `data-tags` |
 | `projectsApi.test.ts` | URL sanitising, console item → `Project` mapping, `getProjects` success / outage / build-phase behaviour |
 | `console.test.ts` | `CONSOLE_API_URL` validation (https only, localhost exception, trailing slashes) |
 | `clicks.test.ts` | click endpoint URL, link kinds, beacon → fetch fallback |
 | `seo.test.ts` | JSON-LD graph, safe serialisation, keywords, `llms.txt` |
 | `theme.test.ts` | stored/OS theme resolution, toggling, the boot script is self-contained |
-| `typing.test.ts` | the typewriter state machine |
-| `skillIcons.test.ts` | every listed skill has a logo; near-black brands are drawn white so they show on dark slots; luminance |
-| `favicon.test.ts` | `src/app/icon.svg` matches `grassIconSvg()`; every shape sits on whole units |
-| `pixelIsland.test.ts` | the tile map is well-formed, blocks stand on something, textures are deterministic and stay inside the tile |
+| `skillIcons.test.ts` | every skill in `SKILL_GROUPS` and `CORE_SKILLS` has a logo; near-black brands fall back to `currentColor`; luminance |
 
 ## What is not covered by tests
 
@@ -40,10 +37,12 @@ Then, at 390x844 (phone) and 1440x900 (desktop):
 
 - no horizontal scrollbar;
 - every section appears when scrolled to (nothing stuck invisible);
+- the nav highlights the section in the middle of the screen; the header
+  gets its bottom border once scrolled;
 - the project filter and "Show all" work, and focus lands on the first new card;
 - `/projects` loads already scrolled to Projects; back/forward work;
-- `/` focuses the command bar; `tp contact`, `spawn`, `time set night` work;
-- the day/night toggle works and the hero follows it (sun ↔ moon and stars);
+- the light/dark toggle works and the choice survives a reload;
+- "Copy email" copies the address and shows "Copied";
 - with the OS "reduce motion" setting on, nothing animates and nothing is hidden;
 - scrolling with the browser's Performance panel open shows no long frames.
 

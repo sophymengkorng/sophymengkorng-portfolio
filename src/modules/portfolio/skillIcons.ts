@@ -1,15 +1,24 @@
 import {
-  siApachekafka,
-  siArchlinux,
   siDocker,
-  siFastapi,
-  siGithub,
+  siGit,
+  siHono,
+  siJenkins,
   siLaravel,
+  siLinux,
+  siNeovim,
   siNestjs,
   siNextdotjs,
+  siOpenjdk,
+  siPhp,
+  siPostgresql,
+  siPython,
+  siRabbitmq,
   siReact,
   siRedis,
+  siRust,
   siSpringboot,
+  siTauri,
+  siTypescript,
   type SimpleIcon,
 } from "simple-icons";
 
@@ -22,31 +31,34 @@ import {
 export interface SkillIcon {
   /** A single path on a 24x24 viewBox. */
   readonly path: string;
-  /** The colour to draw it in on the dark inventory slots. */
-  readonly color: string;
+  /**
+   * The brand colour, or `null` for near-black brands (Next.js, Hono's dark
+   * variants…) that would vanish in dark mode — those draw in `currentColor`.
+   */
+  readonly color: string | null;
 }
 
-/**
- * Simple Icons no longer carries Microsoft's marks, so VS Code gets a plain
- * `< >` code glyph in its blue rather than a lookalike of the real logo.
- */
-const CODE_GLYPH: SkillIcon = {
-  path: "M9 6 3 12l6 6 1.4-1.4L5.8 12l4.6-4.6zm6 0-1.4 1.4 4.6 4.6-4.6 4.6L15 18l6-6z",
-  color: "#2f9bf0",
-};
-
 const BRANDS: Readonly<Record<string, SimpleIcon>> = {
+  PHP: siPhp,
+  Rust: siRust,
+  TypeScript: siTypescript,
+  Java: siOpenjdk,
+  Python: siPython,
   Laravel: siLaravel,
   NestJS: siNestjs,
   "Spring Boot": siSpringboot,
-  FastAPI: siFastapi,
-  React: siReact,
+  Hono: siHono,
+  Tauri: siTauri,
   "Next.js": siNextdotjs,
-  Docker: siDocker,
+  React: siReact,
+  PostgreSQL: siPostgresql,
   Redis: siRedis,
-  Kafka: siApachekafka,
-  GitHub: siGithub,
-  "Arch Linux": siArchlinux,
+  RabbitMQ: siRabbitmq,
+  Docker: siDocker,
+  Linux: siLinux,
+  Jenkins: siJenkins,
+  Git: siGit,
+  Neovim: siNeovim,
 };
 
 /** WCAG relative luminance of a `RRGGBB` hex string, 0 (black) to 1 (white). */
@@ -58,15 +70,10 @@ export function luminance(hex: string): number {
   return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
 }
 
-/**
- * The logo for a skill, or `null` when there is none (the slot then falls
- * back to the name's initials). Near-black brand colours — Next.js, GitHub,
- * Kafka — would vanish on a dark slot, so those draw in white.
- */
+/** The logo for a skill, or `null` when there is none. */
 export function skillIcon(name: string): SkillIcon | null {
-  if (name === "VS Code") return CODE_GLYPH;
   if (!Object.hasOwn(BRANDS, name)) return null;
 
   const brand = BRANDS[name] as SimpleIcon;
-  return { path: brand.path, color: luminance(brand.hex) < 0.05 ? "#ffffff" : `#${brand.hex}` };
+  return { path: brand.path, color: luminance(brand.hex) < 0.05 ? null : `#${brand.hex}` };
 }

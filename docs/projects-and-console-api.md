@@ -80,15 +80,18 @@ Constants in `modules/portfolio/projects.ts`:
 | `FILTER_MAX_CHIPS` | 8 | at most this many stack chips |
 | `CARD_MAX_TAGS` | 4 | compact cards show this many tags, then `+N` |
 
-- **Featured** projects lead as wide "spotlight" cards (screenshot on one
-  side, details on the other, alternating sides). The rest fill a 3/2/1-column grid.
+- **Featured** projects lead as wide "spotlight" cards (screenshot on the
+  left, details on the right; stacked under 800px). The rest fill a 3/2/1-column
+  grid. A project with no cover shows its first letter on a soft tint.
 - **Stack filter chips** are stacks used by more than one project, most used
   first, case-insensitive (`TypeScript` = `Typescript`).
 - Everything is server-rendered and complete without JS: all cards show and
-  the toolbar stays hidden. The filter and the fold are applied by
-  `projectFilter` in `modules/motion/effects.ts`, which shows and hides cards in
-  place (`display`), never re-mounting them. With motion allowed the list dips
-  out and fades back in around each change.
+  the toolbar stays hidden. The filter and the fold are applied by the
+  `ProjectFilter` client island (`components/features/projects/ProjectFilter.tsx`),
+  which toggles each card's `hidden` attribute in place, never re-mounting
+  them. Changes are instant, with no fade.
+- A **More on GitHub** link always closes the section; when the console
+  returns nothing, `PROJECTS_EMPTY` is shown with a GitHub link instead.
 
 ## Click counting
 

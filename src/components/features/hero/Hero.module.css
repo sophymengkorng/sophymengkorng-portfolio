@@ -1,183 +1,276 @@
-/* The sky gradient is the base; `HeroWorld` adds the sun or moon, clouds and
-   the pixel island over it. All static markup, no WebGL. */
 .hero {
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: calc(var(--nav-height) + 48px) 120px;
+  padding-block: clamp(56px, 9vw, 112px) clamp(72px, 10vw, 120px);
   overflow: hidden;
-  isolation: isolate;
-  background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 58%, var(--bg));
 }
 
-/* Only as wide as the copy needs, so it never runs under the island; above
-   it in the stacking order regardless. */
-.content {
-  position: relative;
-  z-index: 1;
-  max-width: min(100%, 640px);
+/* A faint dot grid that fades out toward the edges — texture, not decoration. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 30%, #000 10%, transparent 75%);
+  opacity: 0.55;
 }
 
-.joined {
-  margin-bottom: clamp(14px, 1.6vw, 22px);
-  font-family: var(--font-pixel);
-  font-size: clamp(0.85rem, 0.3vw + 0.78rem, 1rem);
-  color: var(--gold);
-  text-shadow: 2px 2px 0 var(--text-shadow);
-  animation: fade-up 0.6s var(--ease-out) 0.05s both;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: clamp(40px, 6vw, 80px);
+  align-items: center;
 }
 
-.title {
-  position: relative;
-  display: inline-block;
-  animation: fade-up 0.6s var(--ease-out) 0.12s both;
+.copy {
+  display: grid;
+  justify-items: start;
+}
+
+/* A plain line, not a badge: a short rule, the label in the accent, the rest muted. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 24px;
+  font-size: var(--fs-small);
+  color: var(--ink-mute);
+}
+
+.status::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  margin-right: 6px;
+  background: var(--accent);
+}
+
+.status strong {
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .name {
-  font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  /* A block-offset shadow in grass green: the Minecraft-logo extrusion,
-     flattened to one cheap layer. */
-  text-shadow: 0.05em 0.05em 0 var(--accent);
-}
-
-/* The splash leans off the end of the name and pulses, like the title screen.
-   One small element animating `transform` only, so the pulse stays on the
-   compositor. */
-.splash {
-  position: absolute;
-  left: 100%;
-  top: 22%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  transform: translate(6%, -50%) rotate(-16deg);
-  white-space: nowrap;
-}
-
-.splashText {
-  display: block;
-  font-family: var(--font-pixel);
-  font-size: clamp(0.85rem, 0.8vw + 0.5rem, 1.25rem);
-  font-weight: 600;
-  color: var(--splash);
-  text-shadow: 0.12em 0.12em 0 var(--splash-shadow);
-  animation:
-    splash-in 0.4s var(--ease-snap) 0.5s both,
-    splash-pulse 0.9s ease-in-out 0.9s infinite alternate;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 
 .role {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-top: clamp(20px, 2.6vw, 36px);
+  margin-top: 14px;
   font-family: var(--font-mono);
-  font-size: var(--fs-role);
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.headline {
+  margin-top: 28px;
+  max-width: 34ch;
+  font-size: clamp(1.35rem, 1.4vw + 1rem, 1.85rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  animation: fade-up 0.6s var(--ease-out) 0.2s both;
+  text-wrap: pretty;
 }
 
-.prompt {
-  color: var(--accent-ink);
-  font-weight: 600;
+.headline :global(.serif) {
+  font-size: 1.1em;
+  color: var(--accent);
 }
 
-.stack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: clamp(18px, 2vw, 28px) 0 0;
-  padding: 0;
-  list-style: none;
-  animation: fade-up 0.6s var(--ease-out) 0.28s both;
-}
-
-.chip {
-  padding: 4px 10px;
-  border: 2px solid var(--edge);
-  background: var(--panel);
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
-  box-shadow: 3px 3px 0 var(--shadow);
-}
-
-.alias {
-  margin-left: 6px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
+.intro {
+  margin-top: 18px;
+  max-width: 56ch;
   color: var(--ink-mute);
+  text-wrap: pretty;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: clamp(32px, 4vw, 52px);
-  animation: fade-up 0.6s var(--ease-out) 0.36s both;
-}
-
-.cue {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--commandbar-height) + 36px);
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font-pixel);
-  font-size: var(--fs-pixel);
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.profiles {
+  display: flex;
+  gap: 4px;
+  margin-left: 4px;
+  list-style: none;
+}
+
+.profile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
   color: var(--ink-mute);
-  transform: translateX(-50%);
-  animation: fade-up 0.6s var(--ease-out) 0.6s both;
+  transition:
+    color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
 }
 
-/* `to` is left implicit — the resting style — so with animations off
-   (reduced motion) everything simply renders in place. */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
+.profile:hover {
+  color: var(--ink);
+  background: var(--surface-2);
 }
 
-@keyframes splash-in {
-  from {
-    transform: scale(0);
-  }
+.profile svg {
+  width: 19px;
+  height: 19px;
 }
 
-@keyframes splash-pulse {
-  to {
-    transform: scale(1.08);
-  }
+/* Profile card: a tinted cover band with a fine grid, the photo set into it,
+   a 2x2 fact grid, and a footer with the local time. */
+.card {
+  justify-self: end;
+  width: 100%;
+  max-width: 380px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.cover {
+  position: relative;
+  height: 104px;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface-2) 70%);
+}
+
+.coverTag {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Positioned so the photo paints over the cover band it overlaps. */
+.cardHead {
+  position: relative;
+  z-index: 1;
+  padding: 0 24px;
+}
+
+.photo {
+  width: 136px;
+  height: 136px;
+  margin-top: -68px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 4px solid var(--surface);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-md);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardName {
+  margin-top: 16px;
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.cardRole {
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  color: var(--ink-mute);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 24px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.fact {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.fact:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+
+.fact:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+
+.fact dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.fact dd {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-mute);
+}
+
+.footHandle {
+  color: var(--ink-faint);
 }
 
 @media (max-width: 900px) {
-  /* Copy at the top, the island under it in the flow. */
-  .hero {
-    justify-content: flex-start;
-    padding-top: calc(var(--nav-height) + 40px);
+  .grid {
+    grid-template-columns: 1fr;
   }
 
-  .splash {
-    position: relative;
-    left: auto;
-    top: auto;
-    display: block;
-    margin: 14px 0 0 auto;
-    transform: rotate(-8deg);
+  .card {
+    justify-self: start;
+    max-width: 520px;
   }
+}
 
-  .cue {
-    display: none;
+@media (max-width: 520px) {
+  .profiles {
+    margin-left: 0;
   }
 }

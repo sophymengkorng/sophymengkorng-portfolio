@@ -1,105 +1,102 @@
-import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { SECTION_IDS } from "@/modules/portfolio/constants";
-import { SECTION_COPY, SKILL_GROUPS } from "@/modules/portfolio/content";
+import { CORE_SKILLS, PRACTICES, SECTION_COPY, SKILL_GROUPS, SKILL_LEVELS } from "@/modules/portfolio/content";
 import { skillIcon } from "@/modules/portfolio/skillIcons";
+import type { SkillLevel } from "@/modules/portfolio/types";
 import styles from "./Skills.module.css";
 
-const ALL_SKILLS = [...new Set(SKILL_GROUPS.flatMap((group) => group.items))];
-
-/** "Spring Boot" → "SB", "Laravel" → "La" — only for a skill with no logo. */
-function itemGlyph(name: string): string {
-  const words = name.split(/[\s.]+/).filter(Boolean);
-  if (words.length > 1) return words.slice(0, 2).map((word) => word[0]?.toUpperCase()).join("");
-  return name.slice(0, 2).replace(/^./, (first) => first.toUpperCase());
-}
-
-/**
- * The item in a slot: the skill's real logo over a small shadow, like a
- * dropped item. Still at rest; it lifts on hover. Decorative — the name is
- * always written beside it or announced elsewhere.
- */
-function ItemLogo({ name }: { name: string }) {
+/** A skill's logo; near-black brands draw in the text colour so they show in dark mode. */
+function Logo({ name, className }: { name: string; className?: string }) {
   const icon = skillIcon(name);
+  if (!icon) return null;
 
   return (
-    <span className={styles.icon} aria-hidden="true">
-      {icon ? (
-        <svg className={styles.logo} viewBox="0 0 24 24" fill={icon.color}>
-          <path d={icon.path} />
-        </svg>
-      ) : (
-        <span className={`${styles.logo} ${styles.glyph}`}>{itemGlyph(name)}</span>
-      )}
-      <span className={styles.shadow} />
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      width="1em"
+      height="1em"
+      fill={icon.color ?? "currentColor"}
+      aria-hidden="true"
+    >
+      <path d={icon.path} />
+    </svg>
+  );
+}
+
+/** Three dots, `dots` of them filled. The label is always there for screen readers. */
+function Meter({ level, showLabel = false }: { level: SkillLevel; showLabel?: boolean }) {
+  const { label, dots } = SKILL_LEVELS[level];
+
+  return (
+    <span className={styles.meter} data-level={level} title={label}>
+      <span className={styles.dots} aria-hidden="true">
+        {[1, 2, 3].map((dot) => (
+          <span key={dot} className={styles.dot} data-on={dot <= dots || undefined} />
+        ))}
+      </span>
+      <span className={showLabel ? styles.meterLabel : "sr-only"}>{label}</span>
     </span>
   );
 }
 
 /**
- * A hotbar of every skill. Scrolling through the section moves the selected
- * slot, the way the mouse wheel does in the game, and the item's name pops up
- * above it; hovering a slot selects it too (`data-hotbar` in MotionDirector).
- * Decorative — the inventory below lists the same names for everyone — so it
- * is hidden from screen readers. Without JS or with reduced motion it rests on
- * the first slot.
- */
-function Hotbar() {
-  return (
-    <div className={styles.hotbar} data-hotbar aria-hidden="true">
-      <p className={styles.hotbarName} data-hotbar-name>
-        {ALL_SKILLS[0]}
-      </p>
-      <ol className={styles.hotbarSlots}>
-        {ALL_SKILLS.map((item, index) => (
-          <li
-            key={item}
-            className={styles.hotbarSlot}
-            data-hotbar-slot={item}
-            data-selected={index === 0 ? "" : undefined}
-          >
-            <ItemLogo name={item} />
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-/**
- * The skills as a hotbar, then an inventory: one row of slots per group inside
- * a GUI panel, which fades up as it arrives.
- * Every slot shows its name; hovering adds the in-game tooltip, which is
- * decorative (it repeats the name and group), so it is hidden from readers.
+ * Core technologies first, each with how it is used — that is what a reader
+ * hiring for a role wants to know. Then the wider toolbox and ways of working.
  */
 export function Skills() {
   return (
     <Section id={SECTION_IDS.skills} copy={SECTION_COPY.skills}>
-      <Container>
-        <Hotbar />
-        <div className={styles.inventory} data-reveal>
+      <ul className={styles.core}>
+        {CORE_SKILLS.map((skill) => (
+          <li key={skill.name} className={styles.coreItem} data-reveal>
+            <div className={styles.coreTop}>
+              <span className={styles.tile}>
+                <Logo name={skill.name} />
+              </span>
+              <Meter level={skill.level} showLabel />
+            </div>
+            <h3 className={styles.coreName}>{skill.name}</h3>
+            <p className={styles.usage}>{skill.usage}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className={styles.toolbox} data-reveal>
+        <ul className={styles.legend} aria-label="Skill levels">
+          {(Object.keys(SKILL_LEVELS) as SkillLevel[]).map((level) => (
+            <li key={level}>
+              <Meter level={level} showLabel />
+            </li>
+          ))}
+        </ul>
+        <dl className={styles.groups}>
           {SKILL_GROUPS.map((group) => (
             <div key={group.heading} className={styles.group}>
-              <h3 className={styles.heading}>{group.heading}</h3>
-              <ul className={styles.slots}>
+              <dt className={styles.groupName}>{group.heading}</dt>
+              <dd className={styles.chips}>
                 {group.items.map((item) => (
-                  <li
-                    key={item}
-                    className={styles.slot}
-                  >
-                    <ItemLogo name={item} />
-                    <span className={styles.name}>{item}</span>
-                    <span className={styles.tooltip} aria-hidden="true">
-                      {item}
-                      <span className={styles.tooltipGroup}>{group.heading}</span>
-                    </span>
-                  </li>
+                  <span key={item.name} className={styles.chip}>
+                    <Logo name={item.name} className={styles.chipLogo} />
+                    {item.name}
+                    <Meter level={item.level} />
+                  </span>
                 ))}
-              </ul>
+              </dd>
             </div>
           ))}
-        </div>
-      </Container>
+          <div className={styles.group}>
+            <dt className={styles.groupName}>Practices</dt>
+            <dd className={styles.chips}>
+              {PRACTICES.map((practice) => (
+                <span key={practice} className={`${styles.chip} ${styles.plain}`}>
+                  {practice}
+                </span>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </div>
     </Section>
   );
 }

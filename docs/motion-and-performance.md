@@ -1,77 +1,50 @@
 # Motion & performance
 
-Visitors reported the site **lagged because it had too much animation**
-(2026-12-04). The motion was cut back to a small, cheap set. This page is the
-rulebook, so new animation doesn't bring the lag back.
+**Read this before adding any animation.** The site is meant to feel calm and
+professional: motion confirms an action or eases content in, and that's all.
 
-## The rules
+## Rules
 
-1. **Animate only `transform` and `opacity`.** They run on the compositor.
-   Anything else (`width`, `top`, `box-shadow`, `filter`, colours on many
-   elements) repaints. One-element hover transitions of colour or shadow are fine.
-2. **Nothing scrubbed to the scroll position**, except the one-element XP
-   progress bar. Scrubbed tweens run on every scrolled frame.
-3. **Play once.** Reveals fire when an element enters and are done. No
-   replays on hover, no loops on many elements.
-4. **No infinite animations on repeated elements** (every skill icon, every
-   card…). A single small element may loop (the splash pulse, the cursor blink).
-5. **Never create DOM for decoration.** No per-letter spans, no block grids,
-   no text splitting. Count the nodes an effect adds per card × cards.
-6. **Don't hijack scrolling.** Native scroll only. No smooth-scroll libraries.
-7. **No `backdrop-filter`, no `mix-blend-mode` overlays, no permanent
-   `will-change`.** Each forces work on every frame or pins GPU memory.
-8. **Respect `prefers-reduced-motion`.** Decorative effects don't start;
-   `globals.css` kills all CSS animation and transition under it.
-9. **No WebGL or canvas for decoration.** The hero art is a static SVG
-   rendered on the server (see [Features](./features.md#the-hero-2d-pixel-island)).
-   A few large, slow, transform-only loops in the hero are allowed (the island
-   float, the cloud sway); don't add more without checking the Performance panel.
+1. **No animation library.** GSAP was removed on 2026-12-05; everything left
+   is plain CSS. Adding a library for motion needs a very good reason.
+2. **Only `opacity` and `transform`** are animated (plus colour/border
+   transitions on hover). Nothing that triggers layout.
+3. **Hover and press transitions are short**: `--dur` (180 ms) with
+   `--ease-out`, defined in `tokens.css`.
+4. **No ambient loops.** Nothing on the page animates on its own; motion only
+   follows a scroll, hover or click.
+5. **No scroll listeners.** Scroll-linked behaviour uses
+   `IntersectionObserver` (`ScrollSpy`) or CSS scroll-driven animations.
+6. **Reduced motion wins**: `globals.css` turns every animation and transition
+   off under `prefers-reduced-motion: reduce`, and the reveal below doesn't
+   even start.
+7. **Nothing may start hidden in a way JS has to undo.** Content is visible
+   without JS and in browsers that don't support the reveal.
 
-## How animation is wired
+## What moves
 
-Sections are server components. They only mark elements with `data-*`
-attributes; **`components/shared/MotionDirector.tsx`** (the one client
-component that animates) applies the matching effect from
-**`modules/motion/effects.ts`**. GSAP comes from `modules/motion/gsap.ts`,
-which registers only `ScrollTrigger`.
-
-| Hook | Effect | Runs when |
+| Where | What | How |
 |---|---|---|
-| `data-reveal` | fade up 16px, 0.6 s, staggered batches | motion allowed |
-| `data-project-reveal` | project card fades up 20px, 0.6 s, stagger 0.08 s | motion allowed |
-| `data-projects` | stack filter + "Show all" fold; list fades out 0.15 s / in 0.35 s around a change | always (it's function); the fade only with motion allowed |
-| `data-hotbar` | scroll/hover moves the selected slot; the name fades up | motion allowed |
-| `data-scroll-progress` | XP bar fills with page progress (the one scrub) | always |
-| `data-nav-link` | marks the nav link for the section at mid-screen | always |
-| `data-xp-level` | XP level = current section number | always |
+| `[data-reveal]` (section headers, cards, timeline entries) | fades up 14px as it enters the viewport | CSS `animation-timeline: view()`, inside `@supports` and `prefers-reduced-motion: no-preference`; no JS. Browsers without scroll-driven animations show the content as is |
+| Project cards | lift 2px + shadow on hover; screenshot scales 2% | CSS transitions |
+| Arrows on links | nudge up-right on hover | CSS transitions |
+| Theme switch | 220 ms cross-fade | View Transitions API, instant without it |
 
-Reveals listen for `onEnter`, `onEnterBack` **and** `onLeave`, so jumping
-past an element (deep link, command bar) never leaves it hidden.
+## Adding a reveal
 
-### CSS-only motion
+Put `data-reveal` on the element. That's it. Don't put it on something
+`hidden` toggles on and off rapidly, and don't nest reveals (the inner one
+runs on its own timeline and looks jittery).
 
-| Where | What |
-|---|---|
-| Hero | each block fades up 12px, 0.6 s, staggered; finished at about 1 s |
-| Hero splash | pops in, then pulses (one element, transform only) |
-| Hero island | floats 12px up and down, 6 s (one element) |
-| Hero clouds | sway 48px, 26–34 s (three elements; hidden on phones) |
-| Navbar / command bar | one-time drop / rise on load |
-| Project card hover | lifts 3px with a bigger shadow; screenshot zooms 3% (0.4 s) |
-| Skill slot hover | icon lifts 3px; tooltip fades in |
-| Buttons | sink into their shadow when pressed |
-| Theme switch | view transition circle (see [Features](./features.md#day--night-theme)) |
+## Removed on 2026-12-05 (professional redesign)
 
-## Adding a new effect
+The Minecraft theme's motion went with it: the hero's floating island and
+swaying clouds, the splash pulse, the typewriter role line, the command bar's
+rise-in, the hotbar selection that tracked scroll, the XP bar scrub, GSAP
+scroll-in reveals and the project list's fade between filter states. The
+theme toggle's growing-circle reveal became a plain cross-fade.
 
-1. Write it in `effects.ts` as a function bound to a new `data-*` hook.
-2. Call it from `MotionDirector`, inside `media.add(MOTION_OK, …)` if it's decorative.
-3. Tweens made later (in click handlers) must go through `context.add(...)`,
-   so unmounting reverts them.
-4. Check it against the rules above, then scroll the page with the browser's
-   Performance panel open: no long frames while scrolling.
-
-## What was removed on 2026-12-04, and why
+## Removed on 2026-12-04 (lag)
 
 | Removed | Why it lagged |
 |---|---|

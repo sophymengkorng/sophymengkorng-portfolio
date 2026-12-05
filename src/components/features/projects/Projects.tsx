@@ -1,16 +1,10 @@
 import Image from "next/image";
-import { Container } from "@/components/ui/Container";
-import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import { Section } from "@/components/ui/Section";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import { consoleApiUrl } from "@/config/console";
 import { getProjects } from "@/modules/portfolio/api";
 import { SECTION_IDS } from "@/modules/portfolio/constants";
-import {
-  FEATURED_PROJECT_TOAST,
-  PROJECT_TOAST,
-  PROJECTS_EMPTY,
-  SECTION_COPY,
-} from "@/modules/portfolio/content";
+import { PROJECTS_EMPTY, SECTION_COPY, SOCIAL_LINKS } from "@/modules/portfolio/content";
 import {
   CARD_MAX_TAGS,
   COLLAPSED_COUNT,
@@ -21,20 +15,22 @@ import {
 } from "@/modules/portfolio/projects";
 import type { Project } from "@/modules/portfolio/types";
 import { ProjectClickTracker } from "./ProjectClickTracker";
+import { ProjectFilter } from "./ProjectFilter";
 import styles from "./Projects.module.css";
 
 type Variant = "spotlight" | "compact";
 
+const GITHUB = SOCIAL_LINKS.find((link) => link.label === "GitHub");
+
 /**
  * The projects, as published in the console (`getProjects`), in the order
- * arranged there. Featured ones lead as wide spotlights; the rest fill a
- * denser grid. With enough projects a stack filter appears above them, and
- * the grid folds after `COLLAPSED_COUNT` behind a "Show all" button.
+ * arranged there. Featured ones lead as wide spotlights; the rest fill a grid.
+ * With enough projects a stack filter appears above them, and the grid folds
+ * after `COLLAPSED_COUNT` behind a "Show all" button.
  *
  * Everything is server-rendered and complete without JS: every card shows and
- * the toolbar stays `hidden`. The filter, the fold and their fade are the
- * `[data-projects]` effect in MotionDirector — the cards never re-mount, so
- * the scroll-in reveal bound to them survives.
+ * the toolbar stays `hidden`. `ProjectFilter` adds the filter and the fold
+ * over the same markup — cards are shown and hidden, never re-mounted.
  * Following a card's link or its source link is counted in the console
  * (`ProjectClickTracker`).
  */
@@ -46,83 +42,93 @@ export async function Projects() {
 
   return (
     <Section id={SECTION_IDS.projects} copy={SECTION_COPY.projects}>
-      <Container>
-        {projects.length === 0 ? (
-          <p className={styles.empty}>{PROJECTS_EMPTY}</p>
-        ) : (
-          <div className={styles.projects} data-projects data-collapsed-count={COLLAPSED_COUNT}>
-            <ProjectClickTracker endpoint={`${consoleApiUrl().href}/portfolio/projects`} />
-            {(filters.length > 0 || folds) && (
-              <div className={styles.toolbar} data-projects-toolbar hidden>
-                {filters.length > 0 && (
-                  <div className={styles.filters} role="group" aria-label="Filter projects by stack">
-                    <button type="button" className={styles.chip} data-filter="" aria-pressed="true">
-                      All <span className={styles.count}>{projects.length}</span>
+      {projects.length === 0 ? (
+        <p className={styles.empty}>
+          {PROJECTS_EMPTY}{" "}
+          {GITHUB && (
+            <a className={styles.inlineLink} href={GITHUB.href} target="_blank" rel="noopener noreferrer">
+              github.com/cachewraith
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </p>
+      ) : (
+        <div className={styles.projects} data-projects>
+          <ProjectClickTracker endpoint={`${consoleApiUrl().href}/portfolio/projects`} />
+          <ProjectFilter />
+          {(filters.length > 0 || folds) && (
+            <div className={styles.toolbar} data-projects-toolbar hidden>
+              {filters.length > 0 && (
+                <div className={styles.filters} role="group" aria-label="Filter projects by stack">
+                  <button type="button" className={styles.chip} data-filter="" aria-pressed="true">
+                    All <span className={styles.count}>{projects.length}</span>
+                  </button>
+                  {filters.map((filter) => (
+                    <button
+                      key={filter.key}
+                      type="button"
+                      className={styles.chip}
+                      data-filter={filter.key}
+                      aria-pressed="false"
+                    >
+                      {filter.label} <span className={styles.count}>{filter.count}</span>
                     </button>
-                    {filters.map((filter) => (
-                      <button
-                        key={filter.key}
-                        type="button"
-                        className={styles.chip}
-                        data-filter={filter.key}
-                        aria-pressed="false"
-                      >
-                        {filter.label} <span className={styles.count}>{filter.count}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <p className={styles.status} data-projects-status role="status">
-                  {projects.length} projects
-                </p>
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+              <p className={styles.status} data-projects-status role="status">
+                {projects.length} projects
+              </p>
+            </div>
+          )}
 
-            {spotlight.length > 0 && (
-              <ol className={styles.spotlights}>
-                {spotlight.map((project) => (
-                  <li key={project.slug} className={styles.item} data-project data-tags={tagsAttribute(project)}>
-                    <div className={styles.shell} data-project-reveal>
-                      <ProjectCard project={project} variant="spotlight" />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
+          {spotlight.length > 0 && (
+            <ol className={styles.spotlights}>
+              {spotlight.map((project) => (
+                <li key={project.slug} data-project data-tags={tagsAttribute(project)} data-reveal>
+                  <ProjectCard project={project} variant="spotlight" />
+                </li>
+              ))}
+            </ol>
+          )}
 
-            {grid.length > 0 && (
-              <ol className={styles.grid}>
-                {grid.map((project, position) => (
-                  <li
-                    key={project.slug}
-                    className={styles.item}
-                    data-project
-                    data-tags={tagsAttribute(project)}
-                    data-extra={position >= COLLAPSED_COUNT || undefined}
-                  >
-                    <div className={styles.shell} data-project-reveal>
-                      <ProjectCard project={project} variant="compact" />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
+          {grid.length > 0 && (
+            <ol className={styles.grid}>
+              {grid.map((project, position) => (
+                <li
+                  key={project.slug}
+                  data-project
+                  data-tags={tagsAttribute(project)}
+                  data-extra={position >= COLLAPSED_COUNT || undefined}
+                  data-reveal
+                >
+                  <ProjectCard project={project} variant="compact" />
+                </li>
+              ))}
+            </ol>
+          )}
 
+          <div className={styles.footer}>
             {folds && (
-              <div className={styles.more} data-projects-more hidden>
-                <button type="button" className={styles.moreButton}>
-                  Show all {grid.length} projects
-                </button>
-              </div>
+              <button type="button" className={styles.moreButton} data-projects-more hidden>
+                Show all {grid.length} projects
+              </button>
+            )}
+            {GITHUB && (
+              <a className={styles.githubLink} href={GITHUB.href} target="_blank" rel="noopener noreferrer">
+                More on GitHub
+                <ArrowUpRightIcon />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             )}
           </div>
-        )}
-      </Container>
+        </div>
+      )}
     </Section>
   );
 }
 
-/** `https://www.example.com/x` → `example.com`, for the window's title bar. */
+/** `https://www.example.com/x` → `example.com`. */
 function hostOf(href: string | null): string | null {
   if (!href) return null;
   try {
@@ -133,12 +139,10 @@ function hostOf(href: string | null): string | null {
 }
 
 /**
- * One project: its cover screenshot in a little browser window, then an
- * advancement toast. The name is the card's link and stretches over the whole
- * card, so the card is one click target and one tab stop; a repo link, when
- * the card already points at the live site, is layered above that stretch —
- * a second anchor can't nest inside the first. Hover is CSS only: the card
- * lifts and the screenshot drifts a little, transform and colour alone.
+ * One project. The name is the card's link and stretches over the whole card,
+ * so the card is one click target and one tab stop; a repo link, when the card
+ * already points at the live site, is layered above that stretch — a second
+ * anchor can't nest inside the first. Hover is CSS only.
  */
 function ProjectCard({ project, variant }: { project: Project; variant: Variant }) {
   const linked = project.href !== null;
@@ -151,37 +155,30 @@ function ProjectCard({ project, variant }: { project: Project; variant: Variant 
     <article
       className={`${styles.card} ${styles[variant]}`}
       data-linked={linked || undefined}
-      data-featured={project.featured || undefined}
       data-project-slug={project.slug}
     >
       <div className={styles.media} aria-hidden="true">
-        <span className={styles.chrome}>
-          <span className={styles.dots} />
-          <span className={styles.host}>{host ?? project.slug}</span>
-        </span>
-        <span className={styles.shot}>
-          {project.coverUrl ? (
-            <Image
-              src={project.coverUrl}
-              alt=""
-              fill
-              sizes={
-                spotlight
-                  ? "(max-width: 900px) 100vw, 60vw"
-                  : "(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-              }
-            />
-          ) : (
-            <span className={styles.placeholder}>{project.index}</span>
-          )}
-        </span>
-        <span className={styles.frame}>{project.index}</span>
+        {project.coverUrl ? (
+          <Image
+            src={project.coverUrl}
+            alt=""
+            fill
+            sizes={
+              spotlight
+                ? "(max-width: 900px) 100vw, 640px"
+                : "(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 360px"
+            }
+          />
+        ) : (
+          <span className={styles.placeholder}>{project.name.slice(0, 1)}</span>
+        )}
       </div>
 
       <div className={styles.body}>
-        <span className={styles.toast} aria-hidden="true">
-          {project.featured ? FEATURED_PROJECT_TOAST : PROJECT_TOAST}
-        </span>
+        <div className={styles.meta}>
+          {project.featured && <span className={styles.badge}>Featured</span>}
+          {host && <span className={styles.host}>{host}</span>}
+        </div>
         <h3 className={styles.name}>
           {linked ? (
             <a
@@ -192,15 +189,14 @@ function ProjectCard({ project, variant }: { project: Project; variant: Variant 
               rel="noopener noreferrer"
             >
               {project.name}
+              <ArrowUpRightIcon className={styles.arrow} />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : (
             project.name
           )}
         </h3>
-        {project.description && (
-          <p className={styles.description}>{project.description}</p>
-        )}
+        {project.description && <p className={styles.description}>{project.description}</p>}
         {project.stack.length > 0 && (
           <p className={styles.stack}>
             <span className="sr-only">Built with: </span>
@@ -217,27 +213,17 @@ function ProjectCard({ project, variant }: { project: Project; variant: Variant 
             )}
           </p>
         )}
-        {(linked || project.repoHref) && (
-          <span className={styles.actions}>
-            {linked && (
-              <span className={styles.visit} aria-hidden="true">
-                Visit
-                <ArrowUpRightIcon />
-              </span>
-            )}
-            {project.repoHref && (
-              <a
-                className={styles.source}
-                href={project.repoHref}
-                data-project-link="repo"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Source
-                <span className="sr-only"> code for {project.name} (opens in a new tab)</span>
-              </a>
-            )}
-          </span>
+        {project.repoHref && (
+          <a
+            className={styles.source}
+            href={project.repoHref}
+            data-project-link="repo"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source code
+            <span className="sr-only"> for {project.name} (opens in a new tab)</span>
+          </a>
         )}
       </div>
     </article>

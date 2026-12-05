@@ -9,18 +9,14 @@ interface SectionProps {
   children: React.ReactNode;
 }
 
-/**
- * A content band with its header on the container measure. The body is left
- * unwrapped so a section can run something full-bleed (the skills marquee, the
- * projects rail) and wrap the rest in `Container` itself.
- */
+/** A content band: the header, then the body, both on the container measure. */
 export function Section({ id, copy, children }: SectionProps) {
   return (
-    <section id={id} className={styles.section}>
+    <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <Container>
-        <SectionHeader copy={copy} />
+        <SectionHeader id={`${id}-title`} copy={copy} />
+        {children}
       </Container>
-      {children}
     </section>
   );
 }
