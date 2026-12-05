@@ -103,16 +103,18 @@ because it hijacked the wheel and ran every frame (see the [changelog](./changel
 - **CSS Modules**, one per component; globals only in `styles/globals.css`.
 - **Tokens** (`styles/tokens.css`): two palettes, light and dark, switched by
   `data-theme` on `<html>`. The idea is a printed spec sheet: warm paper
-  (`#f6f5f1` / `#0e0e0d`), ink-black type, hairline rules, and one
-  red-orange signal accent (`--accent`: `#b5390a` light, `#ff7a45` dark)
+  (`#f6f5f1` light, soft charcoal `#171716` dark), ink-black type, hairline rules, and one
+  red-orange signal accent (`--accent`: `#b5390a` light, `#f0814f` dark)
   kept for links, the current-role dot, the active nav tab and focus rings.
   Small radii (`--radius-sm` 6px for buttons, `--radius` 10px, `--radius-lg`
   14px for cards), no pills on buttons, almost no shadow. Every text colour
   passes WCAG AA on `--bg` and `--surface-2`. `--container` is the one
   content width (`min(100% - 2 * gutter, 1120px)`).
-- **Background** (`styles/globals.css`): `--grain`, a tiled SVG noise
-  (dark specks on light, light specks on dark), is the body's background
-  image, under the content, so it costs nothing while scrolling. From 900px
+- **Background** (`styles/globals.css`): in light mode `--grain`, a tiled
+  SVG noise of faint dark specks, is the body's background image, under
+  the content, so it costs nothing while scrolling. Dark mode has no grain
+  (`--grain: none`): light specks on a dark page flicker like static and
+  strain the eyes. From 900px
   up, `body::after` draws the **page rails**: two fixed hairlines framing the
   content measure `--rail-inset` outside it, above the sticky nav
   (`z-index: 55`) and `pointer-events: none`.
