@@ -4,7 +4,7 @@
  * disagree. Pure, with no imports, so the config file can load it too.
  */
 
-export const DEFAULT_CONSOLE_API_URL = "https://console.cachewraith.com/api/v1";
+export const DEFAULT_CONSOLE_API_URL = "https://korngportfolio.vercel.app/api";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

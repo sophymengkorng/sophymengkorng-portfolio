@@ -40,15 +40,15 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     locale: "en_US",
     type: "profile",
-    firstName: "Somonor",
-    lastName: "Hong",
-    username: "cachewraith",
+    firstName: "Sophy",
+    lastName: "Mengkorng",
+    username: "sophymengkorng",
   },
   twitter: {
     card: "summary_large_image",
     title: HOME_TITLE,
     description: SEO_DESCRIPTION,
-    creator: "@cachewraith",
+    creator: "@sophymengkorng",
   },
   // Search Console / Bing Webmaster ownership tokens, set per deployment.
   verification: {

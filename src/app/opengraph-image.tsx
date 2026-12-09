@@ -13,7 +13,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OpengraphImage() {
-  const photo = await readFile(join(process.cwd(), "src/assets/somonor-hong.png"));
+  const photo = await readFile(join(process.cwd(), "src/assets/sophy-mengkorng.png"));
   const src = `data:image/png;base64,${photo.toString("base64")}`;
 
   return new ImageResponse(
@@ -31,6 +31,8 @@ export default async function OpengraphImage() {
           fontFamily: "sans-serif",
         }}
       >
+        {/* ImageResponse renders this raw image element in the generated OG bitmap. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
           width={300}
@@ -46,10 +48,10 @@ export default async function OpengraphImage() {
             {IDENTITY.name}
           </div>
           <div style={{ display: "flex", fontSize: 34, color: "#3a3a41", marginTop: 20, maxWidth: 680 }}>
-            Laravel · NestJS · Spring Boot · PostgreSQL
+            Next.js · Angular · TypeScript · Supabase
           </div>
           <div style={{ display: "flex", fontSize: 28, color: "#66666f", marginTop: 28 }}>
-            {`${EMPLOYER.name} · ${LOCATION.country} · cachewraith.com`}
+            {`${EMPLOYER.name} · ${LOCATION.country} · sophymengkorng`}
           </div>
         </div>
       </div>

@@ -98,7 +98,7 @@ describe("getProjects", () => {
     respond({ data: [] });
     await getProjects();
     const [url, init] = vi.mocked(fetch).mock.calls[0]!;
-    expect(String(url)).toBe("https://console.cachewraith.com/api/v1/portfolio/projects");
+    expect(String(url)).toBe("https://korngportfolio.vercel.app/api/portfolio/projects");
     expect((init as RequestInit).signal).toBeInstanceOf(AbortSignal);
 
     vi.stubEnv("NEXT_PHASE", "phase-production-build");

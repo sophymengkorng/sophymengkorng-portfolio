@@ -1,7 +1,13 @@
 import {
+  siAngular,
+  siBootstrap,
+  siCss,
   siDocker,
+  siFigma,
   siGit,
+  siHtml5,
   siHono,
+  siJavascript,
   siJenkins,
   siLaravel,
   siLinux,
@@ -19,6 +25,7 @@ import {
   siSpringboot,
   siTauri,
   siTypescript,
+  siVercel,
   type SimpleIcon,
 } from "simple-icons";
 
@@ -39,6 +46,13 @@ export interface SkillIcon {
 }
 
 const BRANDS: Readonly<Record<string, SimpleIcon>> = {
+  HTML: siHtml5,
+  CSS: siCss,
+  JavaScript: siJavascript,
+  Angular: siAngular,
+  Figma: siFigma,
+  Vercel: siVercel,
+  Bootstrap: siBootstrap,
   PHP: siPhp,
   Rust: siRust,
   TypeScript: siTypescript,

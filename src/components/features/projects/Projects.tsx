@@ -1,10 +1,8 @@
 import Image from "next/image";
 import { Section } from "@/components/ui/Section";
 import { ArrowUpRightIcon } from "@/components/ui/Icons";
-import { consoleApiUrl } from "@/config/console";
-import { getProjects } from "@/modules/portfolio/api";
 import { SECTION_IDS } from "@/modules/portfolio/constants";
-import { PROJECTS_EMPTY, SECTION_COPY, SOCIAL_LINKS } from "@/modules/portfolio/content";
+import { PORTFOLIO_PROJECTS, PROJECTS_EMPTY, SECTION_COPY, SOCIAL_LINKS } from "@/modules/portfolio/content";
 import {
   CARD_MAX_TAGS,
   COLLAPSED_COUNT,
@@ -14,7 +12,6 @@ import {
   tagsAttribute,
 } from "@/modules/portfolio/projects";
 import type { Project } from "@/modules/portfolio/types";
-import { ProjectClickTracker } from "./ProjectClickTracker";
 import { ProjectFilter } from "./ProjectFilter";
 import styles from "./Projects.module.css";
 
@@ -37,7 +34,10 @@ const GITHUB = SOCIAL_LINKS.find((link) => link.label === "GitHub");
  * (`ProjectClickTracker`).
  */
 export async function Projects() {
-  const projects = await getProjects();
+  // These are the projects presented on Sophy's source portfolio. Keep the
+  // console integration available for future expansion, but don't let stale
+  // remote entries replace the verified portfolio content.
+  const projects = PORTFOLIO_PROJECTS;
   const { spotlight, grid } = splitFeatured(projects);
   // A filter needs at least two choices besides "All" to be worth showing.
   const stacks = projects.length >= FILTER_MIN_PROJECTS ? stackFilters(projects) : [];
@@ -51,14 +51,13 @@ export async function Projects() {
           {PROJECTS_EMPTY}{" "}
           {GITHUB && (
             <a className={styles.inlineLink} href={GITHUB.href} target="_blank" rel="noopener noreferrer">
-              github.com/cachewraith
+              github.com/sophymengkorng
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           )}
         </p>
       ) : (
         <div className={styles.projects} data-projects>
-          <ProjectClickTracker endpoint={`${consoleApiUrl().href}/portfolio/projects`} />
           <ProjectFilter />
           {(filters.length > 0 || folds) && (
             <div className={styles.toolbar} data-projects-toolbar hidden>

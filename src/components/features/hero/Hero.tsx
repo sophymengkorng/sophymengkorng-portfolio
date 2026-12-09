@@ -1,5 +1,5 @@
 import Image from "next/image";
-import portrait from "@/assets/somonor-hong.png";
+import portrait from "@/assets/sophy-mengkorng.png";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ArrowDownIcon, MailIcon } from "@/components/ui/Icons";
