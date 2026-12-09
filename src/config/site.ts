@@ -8,6 +8,6 @@ export const siteConfig = {
    * production, never localhost, so a build without the env var can't publish
    * canonicals that point crawlers at a dev server.
    */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://korngportfolio.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sophymengkorng-portfolio.vercel.app",
   shellPath: "~/sophy-mengkorng",
 } as const;

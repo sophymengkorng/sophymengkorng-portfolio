@@ -18,18 +18,43 @@ export interface Scroller {
   toTop(immediate?: boolean): void;
 }
 
-function nativeBehavior(immediate: boolean): ScrollBehavior {
-  return immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "auto"
-    : "smooth";
+function shouldReduceMotion(immediate: boolean): boolean {
+  return immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function sectionTop(element: HTMLElement): number {
+  const headerHeight = document.querySelector<HTMLElement>("header")?.offsetHeight ?? 0;
+  return Math.max(0, element.getBoundingClientRect().top + window.scrollY - headerHeight - 8);
+}
+
+let activeAnimation = 0;
+
+function animateScrollTo(target: number): void {
+  cancelAnimationFrame(activeAnimation);
+  const start = window.scrollY;
+  const distance = target - start;
+  const startedAt = performance.now();
+  const duration = 650;
+
+  function frame(now: number) {
+    const progress = Math.min(1, (now - startedAt) / duration);
+    const eased = 1 - (1 - progress) ** 3;
+    window.scrollTo(0, start + distance * eased);
+    if (progress < 1) activeAnimation = requestAnimationFrame(frame);
+  }
+
+  activeAnimation = requestAnimationFrame(frame);
 }
 
 export const nativeScroller: Scroller = {
   toElement(element, immediate = false) {
-    element.scrollIntoView({ behavior: nativeBehavior(immediate), block: "start" });
+    const target = sectionTop(element);
+    if (shouldReduceMotion(immediate)) window.scrollTo(0, target);
+    else animateScrollTo(target);
   },
   toTop(immediate = false) {
-    window.scrollTo({ top: 0, behavior: nativeBehavior(immediate) });
+    if (shouldReduceMotion(immediate)) window.scrollTo(0, 0);
+    else animateScrollTo(0);
   },
 };
 

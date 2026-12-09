@@ -11,6 +11,9 @@ import type {
   Strength,
   TimelineNode,
 } from "./types";
+import studentAssistantImage from "@/assets/projects/student-assistant-dashboard.png";
+import pokemonEcommerceImage from "@/assets/projects/pokemon-marketplace.png";
+import personalPortfolioImage from "@/assets/projects/midterm-portfolio.png";
 
 /** All portfolio copy is kept here so the site stays consistent across the page and metadata. */
 export const IDENTITY = {
@@ -63,7 +66,8 @@ export const TIMELINE: readonly TimelineNode[] = [
     kind: "work",
     title: "Data Entry Developer",
     org: "Scholarar",
-    period: "June 2026 – May 2027",
+    period: "June 2026 – Present",
+    current: true,
     summary: "Supported accurate education-data entry and verification while developing stronger research, organization and quality-control habits.",
     branches: [{ text: "Data entry · Research · Accuracy · Teamwork" }],
   },
@@ -120,9 +124,9 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
 export const PRACTICES: readonly string[] = ["Responsive Design", "C#", "C++", "Bootstrap", "Supabase", "SQL", "Database Management", "Network Fundamentals", "Git & GitHub Workflows", "Data Structures & Algorithms", "Problem Solving", "Research", "Teamwork", "Communication"];
 
 export const PORTFOLIO_PROJECTS: readonly Project[] = [
-  { index: "01", slug: "student-assistant", name: "Student Assistant", description: "A secure student assistant for managing schedules, tasks, documents, profiles and deadline notifications in one responsive workspace.", stack: ["Next.js", "TypeScript", "Supabase", "Vercel"], href: "https://github.com/sophymengkorng/classworkmanagement", hrefLink: "repo", repoHref: null, coverUrl: null, featured: true },
-  { index: "02", slug: "pokemon-ecommerce", name: "Pokemon Ecommerce", description: "A responsive Pokémon ecommerce storefront with product discovery, search, filtering, favorites, cart management and a simulated checkout flow.", stack: ["HTML", "CSS", "JavaScript", "PokeAPI"], href: "https://github.com/sophymengkorng/Ecommerce", hrefLink: "repo", repoHref: null, coverUrl: null, featured: true },
-  { index: "03", slug: "personal-portfolio", name: "Personal Portfolio", description: "A responsive personal website presenting my background, education, projects, skills and contact information through a clean Bootstrap interface.", stack: ["HTML", "CSS", "JavaScript", "Bootstrap"], href: "https://github.com/sophymengkorng/midterm-portfolio", hrefLink: "repo", repoHref: null, coverUrl: null, featured: false },
+  { index: "01", slug: "student-assistant", name: "Student Assistant", description: "A secure student assistant for managing schedules, tasks, documents, profiles and deadline notifications in one responsive workspace.", stack: ["Next.js", "TypeScript", "Supabase", "Vercel"], href: "https://github.com/sophymengkorng/classworkmanagement", hrefLink: "repo", repoHref: null, coverUrl: studentAssistantImage.src, featured: true },
+  { index: "02", slug: "pokemon-ecommerce", name: "Pokemon Ecommerce", description: "A responsive Pokémon ecommerce storefront with product discovery, search, filtering, favorites, cart management and a simulated checkout flow.", stack: ["HTML", "CSS", "JavaScript", "PokeAPI"], href: "https://github.com/sophymengkorng/Ecommerce", hrefLink: "repo", repoHref: null, coverUrl: pokemonEcommerceImage.src, featured: true },
+  { index: "03", slug: "personal-portfolio", name: "Personal Portfolio", description: "A responsive personal website presenting my background, education, projects, skills and contact information through a clean Bootstrap interface.", stack: ["HTML", "CSS", "JavaScript", "Bootstrap"], href: "https://github.com/sophymengkorng/midterm-portfolio", hrefLink: "repo", repoHref: null, coverUrl: personalPortfolioImage.src, featured: false },
 ];
 
 export const CONTACT_COPY = { lead: "I'm open to internships, collaborations and meaningful frontend projects. If you have an opportunity or idea, I'd be happy to hear from you.", copyLabel: "Copy email", copiedLabel: "Copied" } as const;
