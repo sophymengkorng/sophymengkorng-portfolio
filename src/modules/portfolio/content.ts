@@ -61,6 +61,14 @@ export const ABOUT_STRENGTHS: readonly Strength[] = [
 export const TIMELINE: readonly TimelineNode[] = [
   {
     kind: "work",
+    title: "Data Entry Developer",
+    org: "Scholarar",
+    period: "June 2026 – May 2027",
+    summary: "Supported accurate education-data entry and verification while developing stronger research, organization and quality-control habits.",
+    branches: [{ text: "Data entry · Research · Accuracy · Teamwork" }],
+  },
+  {
+    kind: "work",
     title: "Data Entry Intern",
     org: "Scholarar",
     period: "Oct 2025 – Feb 2026",
