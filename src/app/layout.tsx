@@ -40,6 +40,14 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     locale: "en_US",
     type: "profile",
+    images: [
+      {
+        url: "/opengraph-image.png?version=8",
+        width: 1200,
+        height: 630,
+        alt: "Sophy Mengkorng — Junior Frontend Developer",
+      },
+    ],
     firstName: "Sophy",
     lastName: "Mengkorng",
     username: "sophymengkorng",
@@ -49,6 +57,7 @@ export const metadata: Metadata = {
     title: HOME_TITLE,
     description: SEO_DESCRIPTION,
     creator: "@sophymengkorng",
+    images: ["/opengraph-image.png?version=8"],
   },
   // Search Console / Bing Webmaster ownership tokens, set per deployment.
   verification: {
